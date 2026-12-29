@@ -1,0 +1,29 @@
+# Paired six-look validation of frozen quota tests
+
+**Protocol version 2. Unregistered draft. No participants, outcomes, enrollment, or invoices have been recorded.** This protocol supersedes the two-look draft for a future study. It must be filed separately from the historical archive plan. Nothing in this package establishes prospective collection.
+
+## Information required from the independent study owner before registration
+
+Record the institution, custodian, funding and approvals, source of consecutive eligible panels, accrual dates, response threshold, assay quality and repeat criteria, endpoint family map, independent billing units, currency, missing-charge and shared-charge rules, and named signatories. Record the fixed number of independent families to enroll and the rationale below. List prior archive exclusions. Freeze a signed manifest of files including policies.json, paths.py, replay.py, prospective.py, the enrollment manifest schema, and the version of this protocol. File the final protocol and digests with a public registry before access to any study outcomes. Archive the timestamp and permanent link. The draft has no registry identifier.
+
+## Population and sample size
+
+Identify panels without outcomes. Use 200 unique items, preassigned to non-isomeric Murcko scaffolds, with a separate group per empty scaffold. Exclude fewer than 20 capped slots before tags are assigned. Log every exclusion. Exclude every previously analyzed panel and overlapping structures from development or retrospective validation. Do not construct panel membership using scaffold order or activity. Keep related targets and any shared structures within one family. Predefine how family overlap is resolved before allocation.
+
+Choose a fixed enrollment count from an independent planning source blinded to policy outcomes. For a desired approximate 95% half-width of 0.05 in the primary paired probability difference, an independent near-quota panel standard deviation of 0.30 would require 139 informative panels. This is an illustration, with no claim about actual variance. Multiply the unrounded requirement by the planned design effect and divide by expected near-quota prevalence and completeness. Round up and translate to a fixed family count using the registered cluster-size assumptions. Specify all inputs and expected cap-only support before registration. No stopping for observed performance or increasing enrollment after looking at results.
+
+## Masking, allocation and completion
+
+1. The custodian locks the roster and group-to-panel assignment before drawing independent uniform tags from 1 through 20 per group and panel. Record generator, seed and manifest digests privately. Both policies receive the same order. Never reuse observed outcomes to choose tags.
+2. A separate completion team measures every batch regardless of simulated stopping. It receives no predictions, policy identities, simulated decisions or interim analyses. Record timestamps, repeats, actual labels, plates and paid incremental charges. Do not release any policy outputs until census and billing are locked. Record unmasking and protocol deviations.
+3. A quality reviewer blinded to policy output applies the registered criteria. Unresolved results cannot be coded negative. Keep incomplete panels on the roster. Withhold decisions on unresolved batches. Archive a signed completion and missingness log before releasing the locked data to the analyst.
+4. The analyst uses the six-look ToxCast policies at tags 10, 12, 15, 17, 18 and 19 and census at 20. No early acceptance. Cap two, quota 15 and list size 20. Policy SHA-256 is 9ef5ff9d6f00f903234c7c3aa4ba22935863f5679de80bd96d29daeb0e6d25c4. The scalar tree mixture and composition hazards integrate private randomization conditional on the one assigned order. Resampling orders does not create new observations.
+
+## Analysis and interpretation
+
+The primary estimand is the panel-weighted paired difference in early rejection probability, composition minus scalar, for completed panels with capped total 10 through 14. Report both arm means, difference and 95% percentile interval from 10,000 resamples of whole enrolled families, seed 340027. Omit and count empty draws. Do not infer a direction with fewer than two informative families. Report the number of unknown panels. For n observed near-quota panels, sum of contrasts D and m unresolved panels, conservative bounds are (D-m)/(n+m) through (D+m)/(n+m) when n+m is positive. If any are unresolved, require a missingness sensitivity analysis before making a directional claim.
+
+Secondary outcomes include cap-only failure (raw positives at least 15 and capped total below 15), raw shortage, feasible false stops, high concentration (at least one quarter of positives sharing one scaffold), the complementary stratum, expected labels, actual and projected plate use, and monetary charges. Report effects even when reversed. Treat secondary results as descriptive. Report an advantage only if the primary interval lies above zero and the missingness analysis supports that conclusion. Training cost matching does not carry over. A saving requires a negative upper confidence limit on the cost difference. Do not infer clinical benefit.
+
+For independent batch billing, weight each recorded incremental charge by the probability of reaching the batch. Retain actual verification charges separately. Do not project shared invoices with this formula. Use a registered billing-unit model or withhold that projection. Do not impute monetary values from wells. Release deidentified aggregates with the registered commitments, deviations, analysis code and uncertainty summaries. The included script checks and evaluates complete locked panels and independent batch charges. Masking, independent recruitment, consent or approvals where applicable, and signed records require an actual custodian.
+

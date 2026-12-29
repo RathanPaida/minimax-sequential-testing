@@ -1,0 +1,6 @@
+# Retain the original byte sequences used by the numerical and protocol digests.
+* -text
+*.pdf binary
+*.png binary
+*.gz binary
+*.npz binary

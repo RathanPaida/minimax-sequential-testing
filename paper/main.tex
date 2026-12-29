@@ -1,0 +1,411 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,cite,url}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newcommand{\risk}{\mathcal R}
+\newcommand{\E}{\mathbb E}
+\setlength{\emergencystretch}{1.4em}
+\makeatletter\let\tableinput\@@input\makeatother
+\begin{document}
+\title{Exact Minimax Sequential Testing for Quota Infeasibility in Grouped Finite Populations}
+\author{Anonymous Authors}
+\markboth{Minimax Sequential Testing in Grouped Finite Populations}{Quota Infeasibility}
+\maketitle
+\begin{abstract}\mathversion{normal}
+A fixed population is inspected in groups. Can one stop early when a quota of positives cannot be met under a per-group cap? We require a bound on false rejection for every feasible population. For tests observing positive-group arrivals, we reduce the unbounded composite null to a finite set and construct optimal randomized sequential tests by linear programming. At a fixed deadline $p$, cap $c$ and risk $\alpha$, the minimax excess detection probability is asymptotic to $\phi(\Phi^{-1}(\alpha))\sqrt{p/[cq(1-p)]}$ as quota $q$ grows. A related bound controls the gain from adaptive timing. We assess the approximation in 162 designs and compare the restricted tests with an exact feasibility check using all group sizes. Adding that check preserves false-stop control. Under distribution shift, protecting detection separately for each infeasible composition limits the losses of a rule optimized for average power. In a retrospective screening application the unrestricted rule gained 2.22 percentage points on the fitting data but lost 22.85 on near-quota kinase panels. A post hoc protected fit recovered detection at the expense of higher average false stops.
+\end{abstract}
+\begin{IEEEkeywords}
+Composite hypotheses, finite populations, linear programming, minimax tests, sequential analysis.
+\end{IEEEkeywords}
+
+\section{Introduction}
+An inspector must decide whether a finite population can supply a list of $k$ items with at least $q$ positives, taking at most $c$ items from each group. Inspections reveal whole groups in random order. Early rejection can save measurements, but an erroneous stop discards a feasible population. In molecular screening the groups can be chemical scaffolds. In an audit they can be sites with a limit on how many qualifying records any one site may contribute.
+
+Inspecting half the groups and observing three selectable positives could mean three singletons or a singleton and a pair. These outcomes have different likelihoods. A rule using only the total cannot distinguish them. A rule using the entire population frame can additionally ask whether the unseen groups could possibly fill the deficit. Our aim is to identify what is gained by each source of information and how the guarantee changes when the population mix changes.
+
+\subsection{Statistical contributions}
+\begin{enumerate}
+\item \textbf{Finite reduction.} Theorem~\ref{th:general} replaces an unbounded composite null with an explicit finite box of population vectors. The reduction holds for nonmonotone randomized rejection probabilities.
+\item \textbf{Optimal sequential tests.} Theorem~\ref{th:delay} couples the looks through conditional first-stop masses. A single linear program optimizes worst-case reward and yields implementable conditional rejection probabilities.
+\item \textbf{Sharp power limits.} Proposition~\ref{prop:rate} identifies the first-order constant including moving deadlines. Theorem~\ref{th:timing} bounds the value of adapting inspection time and identifies which look determines the leading term with delay penalties.
+\item \textbf{Protection under distribution shift.} Section~\ref{sec:shift} characterizes the linear inequalities needed to preserve average detection under every redistribution of infeasible compositions. We quantify what they leave unconstrained.
+\end{enumerate}
+\subsection{Related work}
+Bahadur's theory of sufficient and transitive sequences preserves the conditional law of stopping given the current statistic \cite[Th.~11.4, pp.~457--460]{bahadur}. Linear programs for sequential testing and minimax Markov tests also predate our analysis \cite{fauss,markov}. We specialize the reduction to independent group arrivals, give a common finite bound on feasible populations and derive a sharp asymptotic constant for capped contributions.
+
+Group sequential designs allocate error across looks \cite{lan,bing}. Confidence sequences allow repeated inspection \cite{howard}. Concentration bounds for sampling without replacement use the finite population structure \cite{serfling,bardenet}. Waudby-Smith and Ramdas give prior--posterior confidence sequences for finite populations, including multivariate hypergeometric counts \cite{ws}, and betting approaches for bounded means \cite{bet}. We implement their categorical confidence set as a comparator. Exact sequential audit plans also calibrate a complete decision path over possible population totals \cite{hu,kato}. We therefore make no general priority claim for exact recursion, sequential inspection or spending error across looks.
+
+Work on ranking and matroids addresses selection under known attributes \cite{celis,edmonds,gorski,lendl}. Our problem begins before outcomes are available. The relevant null is the existence of a list, and the unit randomized to an inspection window is an entire group. The specific mathematical question is how the composition of a witness constrains the best early rejection probability. We distinguish a guarantee for each fixed panel from average performance across retrospective panels.
+
+
+\section{Statistical Framework}
+\subsection{Hypotheses and sampling}
+Group $g$ has $n_g$ items and $a_g$ fixed positive labels. Set $u_g=\min(c,n_g)$ and $h_g=\min(c,a_g)$, with $N=\sum_g u_g$ and $H=\sum_g h_g$. Feasibility is equivalent to $N\ge k$ and $H\ge q$. Choose $q$ positives within the caps, then complete the list using the remaining $N-q$ slots. We exclude immediately identifiable size failures $N<k$. The testing problem is
+\[
+ \mathcal H_0:H\ge q,\qquad \mathcal H_1:H<q.
+\]
+At fractions $0<p_1<\cdots<p_L<1$ inspect every group whose independent uniform tag on $(0,1)$ is at most $p_j$. The discrete 20-position tag design gives the same inclusion paths at multiples of $1/20$. The census resolves remaining panels. Write $H_t$ for the sum of observed contributions by fraction $t$. Tags randomize whole groups, so the inspected fraction of items is random. Label dependence within the fixed population is unrestricted.
+
+A test must satisfy $\sup_{\mathcal H_0}\Pr(\text{early rejection})\le\alpha$ over fixed feasible populations, averaging over tags and private coins. Power is the same event probability on an infeasible population. We maximize its minimum, or a time-weighted version. A first-look $\alpha$-coin on subquota observations attains power $\alpha$ everywhere under the alternative. Its cost and mean false-stop rate need not match those of a fitted rule. All costs count complete delivered batches.
+
+\subsection{Information and a full-frame comparator}\label{sec:frame}
+Scalar history retains the successive $H_t$. Composition records counts of inspected groups contributing each positive amount. At cap two let $S_t,D_t$ count singleton and double contributions and $P_t=S_t+D_t$, so $H_t=P_t+D_t$. Neither information class uses zero-group arrivals or unseen sizes. Our minimax statements refer to these stated experiments. A separate feasibility witness may justify early acceptance, which we disable in cost comparisons unless specified.
+
+If the frame of sizes is known, let $I_t$ be the set of inspected groups. Reject as soon as
+\begin{equation}\label{eq:frame}
+ U_t= H_t+\sum_{g\notin I_t}\min(c,n_g)<q .
+\end{equation}
+This test is deterministic. Since $H\le U_t$ on every path, no feasible panel can trigger it. Conversely, if $U_t\ge q$, declaring all unseen items positive completes a feasible assignment. Thus this is the earliest logically conclusive rejection given sizes and observed labels, in the absence of other restrictions.
+
+For a test with rejection time $\tau$, take the earlier of $\tau$ and the first crossing of (\ref{eq:frame}), using the same scheduled observations and coins. On every feasible panel the rejection event and time are unchanged. On every infeasible panel detection cannot fall and measurement count cannot rise. This argument does not require independent tags, although the original test's risk bound may require them. The combined rule is a valid full-frame competitor. Optimality among all randomized full-frame tests remains open.
+
+\section{Exact Minimax Tests}
+\subsection{Deterministic benchmarks}
+A down-set is closed under reducing observed group contributions. At cap two, describe a boundary by the largest allowed $P_t$ for each $D_t=0,1,\ldots$ in order, omitting indices that cannot reject.
+\begin{theorem}[Finite null]\label{th:null}
+For deterministic down-sets at planned looks that reject only below quota, the supremum of false-stop probability at cap two is the maximum crossing probability over the $\lfloor q/2\rfloor+1$ compositions
+\begin{equation}
+        (s,d)=(q-2j,j),\quad 0\le j\le\lfloor q/2\rfloor.
+\end{equation}
+Here $s,d$ are full-panel counts of singleton and double contributions. Zero groups do not enter the calculation.
+\end{theorem}
+\begin{IEEEproof}
+In any feasible list mark exactly $q$ positives independently of the tags. Erase all other positive labels. Under identical tags, the two observed coordinates of this witness are no larger at every look. Thus an original rejection implies a witness crossing. Conversely, realize any composition by groups containing exactly the marked positives and add enough negative singleton groups to fill $k$ slots. Its observed path is the witness path. Acceptance cannot suppress a later crossing because reaching $q$ is irreversible. This attains the stated supremum over unrestricted fixed panels.
+\end{IEEEproof}
+
+Take $k=20$, $q=15$, $c=2$, $\alpha=0.05$ and looks at 10, 25, 50 and 75\%, followed by the census. At 10\% or 25\%, even observing no positive groups cannot justify rejection by a deterministic lower set. Under a feasible population with seven doubles and a singleton, that event at 25\% has probability $(3/4)^8>0.10$. Every nonempty lower set contains this state. The first two looks can still establish feasibility. We call this a two-look rejection design.
+
+\begin{table}[t]
+\caption{Maximum allowed positive groups by observed double count. Each tuple begins at zero doubles. Risk is the exact worst case across all looks, rounded to percent.}\label{tab:rules}
+\centering\small
+\begin{tabular}{@{}lllr@{}}\toprule
+Rule & Half & Three quarters & Risk\\\midrule
+Original scalar & $(2,1)$ & $(5,4,3)$ & 4.327\\
+Later scalar & $(1)$ & $(6,5,4,3)$ & 3.281\\
+Composition C & $(3,1)$ & $(6,5,3)$ & 4.327\\
+Maximin M & $(3,1)$ & $(7,5,4)$ & 4.547\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Enlargement at equal worst-case risk]\label{th:enlarge}
+Rule C in Table~\ref{tab:rules} contains the original scalar rejection events on every path. Both have worst-case false-stop probability $709/16384$.
+\end{theorem}
+\begin{IEEEproof}Inclusion follows by comparing the cutoffs in Table~\ref{tab:rules}. Theorem~\ref{th:null} reduces each risk to eight crossing probabilities. The supplement gives the enumeration.\end{IEEEproof}
+\begin{theorem}[Sharp maximin value]\label{th:opt}
+Among deterministic rules whose rejection set at each of the four planned looks is a down-set of the current $(P_t,D_t)$, subject to uniform 5\% risk, the largest possible minimum detection probability over $10\le H\le14$ is
+\begin{equation}
+ V=244301/4194304\ \simeq\ 5.825\%.
+\end{equation}
+Rule M attains $V$. The result also holds with the minimum taken over all $H<15$.
+\end{theorem}
+\begin{IEEEproof}The upper bound follows by restricting the feasible population to 15 singletons. Exact enumeration verifies attainment. The supplement gives the details.\end{IEEEproof}
+
+These benchmarks separate the effect of randomization from the effect of recording composition.
+
+The preceding bound restricts both the information and the form of the policy. We now allow a random coin, arbitrary memory of positive-group arrivals, and even nonmonotone rejection probabilities. The error limit applies to the procedure averaged over its coins for each fixed feasible panel. Mixing only policies that already pass the deterministic risk test cannot improve the all-singleton bound in Theorem~\ref{th:opt}.
+
+\subsection{Finite reduction at a fixed deadline}\label{sec:random}
+Let $1\le q\le k$ and $c\ge1$ be integers. Set $b=\min(c,q)$, since observing $q$ positives in one group settles the hit requirement. The panel sizes must permit a complete list. Allow arbitrary numbers of groups and consider worst cases over all such panels. Randomization times are independent across groups with common known law. Write $p\in(0,1)$ for the probability of inspection by the last early look. The total number of groups, zero-group arrivals, individual identities and group sizes are unavailable to the rejection rule. It sees the arrival times and clipped contributions of positive groups. Feasibility may be accepted by a separate witness check. This section maximizes detection by a deadline without a delay penalty.
+
+Represent a population by $n=(n_1,\ldots,n_b)$, where $n_i$ counts groups of contribution $i$, and put $h(n)=\sum_i i n_i$. Denote the observed vector at the deadline by $x$. Let $\mathcal A=\{x\ge0:h(x)<q\}$ over integer vectors and
+\begin{equation}
+ K_n(x)=\prod_{i=1}^b {n_i\choose x_i}p^{x_i}(1-p)^{n_i-x_i},
+\end{equation}
+with impossible cells assigned zero mass. Define
+\begin{align}
+ B_i&=\max\left\{\left\lceil q/i\right\rceil,
+ \left\lceil\lfloor(q-1)/i\rfloor/p\right\rceil\right\},\\
+ \mathcal F&=\{n:h(n)\ge q,\ 0\le n_i\le B_i\}.
+\end{align}
+
+\begin{theorem}[Exact finite reduction]\label{th:general}
+For uniform risk $\alpha$, the largest minimum detection probability over all $h(n)<q$ equals the value of the finite linear program
+\begin{equation}\label{eq:lp}
+\begin{aligned}
+ &\max_{r,V} V\qquad 0\le r_x\le1\quad (x\in\mathcal A),\\
+ &\sum_{x\in\mathcal A}K_n(x)r_x\le\alpha &&(n\in\mathcal F),\\
+ &\sum_{x\in\mathcal A}K_n(x)r_x\ge V &&(n\in\mathcal A).
+\end{aligned}
+\end{equation}
+One optimal procedure waits until the deadline and rejects with probability $r_x$ on cell $x$, taking $r_x=0$ outside $\mathcal A$.
+\end{theorem}
+\begin{IEEEproof}
+Preassign inspection times, including those following an early decision. Conditional on $x$, the inspection times of the observed groups of each type have the original law truncated at the deadline. Their conditional joint law does not depend on the unobserved counts. Thus we can simulate every earlier positive-arrival path from the terminal vector. Average a sequential rule's rejection indicator over these paths and its random bits to form $r_x$. Set it to zero for $h(x)\ge q$. This cannot lower power on an infeasible population and can only decrease false stops. Early acceptance has no bearing on infeasible panels. This sufficiency argument is an instance of comparison of experiments \cite{blackwell}.
+
+It remains to bound the infinitely many feasible vectors. If $n_i>B_i$, replacing $n_i$ by $n_i-1$ preserves feasibility. For every rejection cell with nonzero likelihood, the ratio of the old probability to the new one is
+\begin{equation}
+ \frac{n_i(1-p)}{n_i-x_i}\le1
+\end{equation}
+because $x_i\le\lfloor(q-1)/i\rfloor\le p n_i$. The replacement cannot decrease risk even for a nonmonotone $r$. Iteration gives $\mathcal F$. Any required negative slots can be supplied by extra zero groups. Conversely the terminal coin implements any feasible vector of probabilities. Compactness after restricting $V$ to $[0,1]$ gives attainment.
+\end{IEEEproof}
+
+\begin{corollary}[Monotone version]\label{co:mon}
+Require $r$ to be nonincreasing when adding a singleton or increasing a group's contribution by one. It then suffices to enforce risk at $h=q$ and minimum power at $h=q-1$.
+\end{corollary}
+\begin{IEEEproof}
+Couple the same group arrival times before and after increasing contributions. For feasible panels reduce contributions to $q$. For infeasible panels add singletons to $q-1$. The former operation can only increase rejection and the latter can only decrease it. Terminal probabilities averaged from pathwise monotone tests retain this order by coupling the conditional arrival times.
+\end{IEEEproof}
+The reduction is a general characterization, not a constant-time formula. The state count is $\sum_{h<q}[z^h]\prod_{i=1}^b(1-z^i)^{-1}$. The rectangular null bound can also grow rapidly. A test optimized for one deadline cannot simply be run again at earlier looks. The error analysis would have to include the complete path.
+
+\subsection{Rational certificates}
+For each primal candidate we checked every inequality in exact rational arithmetic. To certify the opposing bound, write all risk, power and optional order rows as $Ar+aV\le d$. For nonnegative multipliers $y$ with $y^\top a=1$, any feasible solution satisfies
+\begin{equation}
+ V\le y^\top d+\sum_x \max\{0,-(y^\top A)_x\}.
+\end{equation}
+This follows by multiplying the constraints and maximizing separately over the unit box. A numerical simplex solution identifies a candidate basis. Exact linear solves recover primal probabilities and dual multipliers. A second checker reconstructs the constraints and requires equality of the primal and dual values, rather than accepting a numerical tolerance. This is standard finite testing and duality machinery \cite{lehmann}. We verified 30 clean-label programs and six additional programs under label loss. The replication package includes all policy probabilities and dual multipliers.
+
+\begin{table}[t]
+\centering\caption{Certified worst-case detection in percent at a 75\% deadline and 5\% risk. The coin earns 5.000\% on every row. Subtract 5 to obtain excess points.}\label{tab:games}
+\small\begin{tabular}{rrrr}\toprule
+Quota & Cap & Monotone & Free shape\\\midrule
+\tableinput games.tex
+\bottomrule\end{tabular}
+\end{table}
+
+For $(q,c)=(15,2)$ and $p=3/4$ the free-shape program has 64 rejection cells and 220 population inequalities. Its exact value and that of the monotone program are respectively
+\begin{equation}
+ V_{\rm free}=\frac{325750969}{4034232320},\quad
+ V_{\rm mon}=\frac{40416901}{501432320}.
+\end{equation}
+Table~\ref{tab:games} shows the gap is small for this design. In one optimal free-shape solution, seven observed singletons and no doubles give zero rejection probability, whereas eight give about 0.851. Such a reversal is difficult to explain to an operator. We favor the monotone rule R for operational comparisons. It loses about 0.014 percentage points of guaranteed power. The improvement over deterministic M uses randomization under a common 5\% budget, and M's realized worst risk is lower. The margins over the coin are 3.060 and 3.075 points for the monotone and free-shape tests. The result leaves over 91\% of the hardest failures undetected.
+The deadline result does not say whether earlier inspections help once a delay has a price. Let $0<p_1<\cdots<p_L<1$ be inspection probabilities at planned looks. On an infeasible panel earn $w_j$ for a first rejection at look $j$ and zero if no early decision is made, where $1=w_1\ge\cdots\ge w_L\ge0$. This charges $1-w_j$ for delay on a successful early decision. It is distinct from charging for every label, which we examine separately.
+
+\subsection{A finite program for adaptive timing}
+Write $X_j$ for the observed composition, $K_{nj}(x)$ for its product binomial mass at $p_j$, and $T_{ij}(y\mid x)$ for the same kernel with population $x$ and sampling probability $p_i/p_j$. Keep the set $\mathcal A$ of subquota compositions in Theorem~\ref{th:general}. Construct $\mathcal F_1$ by using the \emph{first} inspection probability $p_1$ in its population bounds.
+
+For fixed population $n$, given $X_i=y$, further arrivals of type $a$ by $j$ are binomial with size $n_a-y_a$ and probability $(p_j-p_i)/(1-p_i)$ independently across types. Past times do not enter this transition. In reverse, conditional on $X_j=x$, earlier counts follow $T_{ij}$ independently of $n$. These are the transitivity and sufficiency properties underlying Bahadur's reduction. Bahadur defines conditional stopping mass and survival in (11.19)--(11.20), takes their ratio in (11.21), and proves the conditional survival identity (11.22) \cite[pp.~458--459]{bahadur}. Treat completion as a forced terminal action and defer acceptance on paths that have reached quota. We spell out the resulting constraints to identify the remaining population truncation.
+
+\begin{theorem}[Sequential reduction]\label{th:delay}
+For the positive-group observation model of Theorem~\ref{th:general}, the optimal worst-case expected reward over all randomized stopping rules on the grid equals the maximum $V$ subject to nonnegative variables $b_j(x)$ for $x\in\mathcal A$ and
+\begin{align}
+ b_j(x)+\sum_{i<j}\sum_y T_{ij}(y\mid x)b_i(y)&\le1,\label{eq:survival}\\
+ \sum_{j,x} K_{nj}(x)b_j(x)&\le\alpha &&(n\in\mathcal F_1),\\
+ \sum_{j,x}w_jK_{nj}(x)b_j(x)&\ge V &&(n\in\mathcal A).
+\end{align}
+The first constraints apply to every $j,x$. No rejection is needed outside $\mathcal A$.
+\end{theorem}
+\begin{IEEEproof}
+Generate the complete path even after stopping. Set $b_j(x)$ to the conditional probability of a first rejection at $j$ given $X_j=x$, averaging over all preceding paths and private coins. Conditional on counts, arrivals within each type have the same truncated law for every compatible population. In particular, given $X_i=y$, further conditioning on $X_j=x$ does not change the pre-$i$ history. Hence the sum in (\ref{eq:survival}) is the conditional probability of an earlier rejection. Earlier acceptance is impossible on a subquota path. Disjointness gives the inequality.
+
+Conversely, subtract the sum from one to obtain the conditional survival probability $s_j(x)$. Upon reaching this state, reject with probability $b_j(x)/s_j(x)$, using zero for a zero denominator. Inductively the earlier first-stop probabilities are as specified, so this construction realizes every feasible array. The $b_j$ themselves are not conditional hazards. 
+For clarity, let $m_a=\lfloor(q-1)/a\rfloor$ and $B_a=\max\{\lceil q/a\rceil,\lceil m_a/p_1\rceil\}$. If $n_a>B_a$ then $a(n_a-1)\ge q$, so $n'=n-e_a$ remains feasible. On each rejection cell, $x_a\le m_a\le p_1 n_a\le p_j n_a<n_a$ simultaneously for every look. Thus if the other coordinates are possible both masses are positive and
+\begin{equation}
+ \frac{K_{nj}(x)}{K_{n'j}(x)}
+ =\frac{n_a(1-p_j)}{n_a-x_a}\le1.
+\end{equation}
+Otherwise both masses vanish. Each $b_j(x)$ is nonnegative and population-independent. Multiplication and summation therefore bound the \emph{entire} risk at $n$ by the risk at $n'$, even for a nonmonotone rule. Iteration decreases $\sum_a(n_a-B_a)_+$ by one each time, ending in $\mathcal F_1$. Extra zero groups can fill any required slots without affecting the observation law. Using the last probability to set the box would not ensure the inequality at earlier looks.
+\end{IEEEproof}
+
+The representation uses $L|\mathcal A|$ decision variables. The key step is consistency across looks. Independent terminal rules could spend the same risk budget twice. For $L=1$ the constraints recover Theorem~\ref{th:general}. For equal rewards its terminal rule remains optimal.
+
+\subsection{Scalar history and timing chosen in advance}
+We set $p_1=1/2$, $p_2=3/4$ and $w_2=w$. A scalar competitor sees both cumulative totals $(H_1,H_2)$ at the second look. For each path $h\le k'<q$ use first-stop probabilities $a_h$ and $d_{h,k'}$ with $a_h+d_{h,k'}\le1$. We sum the joint law over compatible compositions. This permits full scalar memory at the two checkpoints. It does not reveal individual changes within a batch.
+
+A second competitor sees composition but chooses one inspection time before data arrive. A mixture with probability $\rho$ of testing early must have $b_1(x)\le\rho$ and $b_2(y)\le1-\rho$. Equivalently, require $b_1(x)+b_2(y)\le1$ for \emph{all} pairs. Sufficiency follows by taking $\rho=\max_x b_1(x)$ and scaling each branch by its selection probability. Only the mixture must meet the risk constraint. This is stronger than choosing the better of two separately calibrated tests.
+
+
+\section{Theoretical Properties}
+\subsection{Sharp power limits and the cost of adaptation}
+Write $V(p)=V_{q,c}(p)$ for the deadline value and $A,W$ for the advance and adaptive values at risk $\alpha$. Let $B_q(t)$ be the power against $\mathrm{Bin}(q-1,t)$ of a randomized size-$\alpha$ lower-tail test under $\mathrm{Bin}(q,t)$. Write $\Phi,\phi$ for the standard normal distribution function and density and $z_\alpha=\Phi^{-1}(\alpha)$.
+
+\newtheorem{proposition}{Proposition}
+\begin{proposition}[Deadline, including late inspection]\label{prop:rate}
+Let $r=1-(1-p)^{1/\min(c,q)}$. For every quota,
+\begin{equation}\label{eq:sand}
+ \max\{B_q(r),\min(1,\alpha/(1-p^q))\}
+ \le V(p)\le B_q(p).
+\end{equation}
+Fix $c$ and $0<\alpha<1$. Along any sequence with $p$ bounded away from zero and $R=q(1-p)\to\infty$,
+\begin{equation}\label{eq:sharp}
+ V(p)=\alpha+\phi(z_\alpha)\sqrt{\frac{p}{cR}}+o(R^{-1/2}).
+\end{equation}
+If $R$ stays bounded as $q\to\infty$, the excess stays bounded away from zero. Power one is possible exactly when $1-p^q\le\alpha$.
+\end{proposition}
+\begin{IEEEproof}
+Restrict to $q$ versus $q-1$ singletons. The likelihood ratio at count $x$ is $(q-x)/[q(1-p)]$, giving the upper bound. For a lower bound, let each inspected type $i$ contribute $j>0$ with probability $\binom{i}{j}r^j(1-r)^{i-j}/p$ and zero otherwise. This is possible since $1-(1-r)^i\le p$. Unseen groups contribute zero. The sum has law $\mathrm{Bin}(h(n),r)$, so binomial coupling proves the first lower bound. Alternatively, below observed quota reject with constant probability $\min(1,\alpha/(1-p^q))$. In a feasible panel the groups of a marked witness all arrive with probability at least $p^q$. For singleton panels power one requires rejecting every count below $q$, proving necessity too. Suppressing rejection at observed quota preserves power. When $R$ is bounded and $q\to\infty$, $p^q$ is bounded away from zero. The supplement proves the sharp expansion jointly with Theorem~\ref{th:timing}.
+\end{IEEEproof}
+
+At $q=15,c=2,p=0.75$, (\ref{eq:sand}) gives 7.624--9.931\% versus the certified 8.075\%. The optimal rule guarantees only 3.075 points above a 5\% coin. For fixed $p$, the leading advantage is $1/\sqrt c$ times the singleton advantage. At $p=1-\lambda/q$ with fixed $\lambda>0$, the second lower bound tends to $\min(1,\alpha/(1-e^{-\lambda}))$. A complementary upper limit is\begin{equation*}\limsup V(p)\le\inf_{u\ge0}\{\alpha u+\mathbb E[(M/\lambda-u)_+]\},\quad M\sim{\rm Pois}(\lambda).\end{equation*}Indeed under the singleton null, $q-X$ converges to $M$ and has bounded second moment. For any fixed $u\ge0$ split the likelihood ratio $(q-X)/\lambda$ at $u$ and bound test size by $\alpha$ before passing to the limit. For $c=1$ the limit equals this bound by randomizing at the upper count cutoff of the missing-count law (equivalently, minimize on $[0,1/\alpha]$, where convergence of the uniformly Lipschitz objectives is uniform). For larger caps the exact intermediate limit remains open.
+
+\begin{theorem}[Timing bounds]\label{th:timing}
+For arbitrary nonincreasing nonnegative rewards starting at one, put $w_{L+1}=0$. Then
+\begin{align}
+0\le W-A &\le \min\left\{V(p_L),\sum_{j=1}^L
+ (w_j-w_{j+1})B_q(p_j)\right\}\notag\\
+ &\quad-\max_{j\le L} w_j V(p_j).\label{eq:timing}
+\end{align}
+For fixed cap, risk, grid and rewards let $e=\max\{j:w_j=1\}$. Both $W$ and $A$ have expansion (\ref{eq:sharp}) at $p=p_e$. Thus adaptation gains $o(q^{-1/2})$, even for a step penalty. On moving grids of fixed length with fixed rewards, the same expansion has remainder $o([q(1-p_e)]^{-1/2})$ if $p_e$ stays bounded away from zero, $q(1-p_e)\to\infty$ and $(1-p_L)/(1-p_e)$ stays bounded away from zero.
+\end{theorem}
+\begin{IEEEproof}
+The advance class contains each fixed deadline. Dropping delay costs bounds $W$ by $V(p_L)$. On the single alternative of $q-1$ singletons, rejection by each $j$ is a test of size at most $\alpha$ against $q$ singletons, so its probability is bounded by $B_q(p_j)$. Summation by parts gives (\ref{eq:timing}). A common alternative matters because different deadlines can have different worst cases. For the sharp result, the supplement constructs a mixture of two feasible populations around a single alternative and bounds the contribution of delayed decisions by their lost reward.
+\end{IEEEproof}
+
+Using (\ref{eq:sand}) on both sides of the difference in (\ref{eq:timing}) yields a bound requiring no optimization. Equal rewards give zero gain directly. The expansion assumes a fixed loss at the first penalized look. It need not describe penalties vanishing with quota.
+
+\paragraph{A uniform finite certificate}
+At $q=15,c=2$, risk 5\% and looks $(1/2,3/4)$, adaptation adds at most \textbf{0.159 percentage points for every} $w_2\in[0,1]$. Let $U_x$ bound $W(x)$ above and $D_x$ bound $A(x)$ below at endpoint $x$. For $0<a\le t\le b$,
+\begin{equation}\label{eq:anchors}
+ W(t)-A(t)\le\min(U_b,tU_a/a)-\max(D_a,tD_b/b).
+\end{equation}
+Both values increase weakly in reward, and scaling both rewards scales the value. Comparing $(1,t)$ with $(t/a,t)$ and $(t/b,t)$ proves the remaining inequalities. For $a=0$ use $U_b-D_0$. Check the endpoints and the two possible branch intersections on each interval. The rational certificates use 18 endpoints covering 17 intervals. At $w_2=859/1024$ the gap exceeds 0.154 points. Thus the supremum lies between 0.154 and 0.159 points, above the sampled maximum of 0.110. This certificate concerns only this grid.
+
+\section{Distribution Shift}\label{sec:shift}
+Averages optimized on a population distribution can reverse when the distribution changes. For a scalar policy $S$ and a candidate composition policy, write $\Delta_n$ for their detection difference (candidate minus scalar) on population $n$. The scalar policy can be projected onto composition states by averaging over earlier histories conditional on the current composition. This operation preserves first-stop probabilities by Theorem~\ref{th:delay}.
+\paragraph{A constraint for transfer}
+Let $b^S$ be the scalar comparator projected onto the composition states. Add one inequality per infeasible population to the composition fit,
+\begin{equation}\label{eq:floor}
+ \sum_{j,x} K_{nj}(x)[b_j(x)-b^S_j(x)]\ge0
+ \quad(n\in\mathcal A).
+\end{equation}
+Whenever the scalar comparator meets the shared constraints, its projection is feasible by Theorem~\ref{th:delay} and the conditional cost identity in the supplement. Multiplying (\ref{eq:floor}) by any nonnegative population weights proves that detection cannot decrease under any redistribution of infeasible compositions. This protects marginal detection over random tags. It does not order individual realized paths, expected costs or false stops on feasible panels.
+
+\paragraph{How much shift reverses the ranking?}
+Write $\Delta_n$ for the left side of (\ref{eq:floor}) for any candidate rule. Nonnegative gain for \emph{every} deployment distribution on $\mathcal A$ is equivalent to (\ref{eq:floor}), by testing point masses for necessity. More generally, for training weights $P$ and an arbitrary replacement distribution $R$, the worst gain at replacement fraction $\epsilon$ is exactly
+\begin{equation}
+ \inf_R [(1-\epsilon)P+\epsilon R]^\top\Delta
+ =(1-\epsilon)P^\top\Delta+\epsilon\min_n\Delta_n .
+\end{equation}
+The minimum is attained by putting all replacement mass on a minimizing state. This gives a direct sensitivity calculation for any frozen rule without refitting.
+
+
+\paragraph{Exact statement and numerical implementation}
+If $\Delta_n\ge-\varepsilon$ for all alternatives, every weighted difference is at least $-\varepsilon$. The six-look rule in Section~\ref{sec:apps} uses this approximate guarantee with $\varepsilon=10^{-10}$ in probability units. We evaluated the archived rational first-stop masses against the scalar tree mixture using exact rational arithmetic (see the verification script in the replication package). The smallest of the 64 gaps was approximately $-9.062\times10^{-13}$. Thus the observed numerical shortfall is nonzero. The maximum feasible rejection probability was 0.04999999617. This check establishes the tolerance and the 5\% risk bound separately. The three-look simulation fits use a separate numerical tolerance of $10^{-8}$.
+
+\section{Simulation Study}\label{sec:grid}
+\subsection{Which information is worth retaining?}
+We varied the number of groups $G\in\{40,100,250\}$, quota $q\in\{8,12,15\}$, risk $\alpha\in\{.01,.05,.10\}$ and final count $H\in\{q-4,q-1,q,q+4\}$. Each population contains $4G$ items, $k=20$ and $c=2$. At a given $H$, we used $d=0,\lfloor H/4\rfloor,\lfloor H/2\rfloor$ doubles and $s=H-2d$ singletons. Two arrival mechanisms complete the 648 settings. Each setting uses 4,096 paths shared across methods. We integrate decision randomization, charge the full stopping batch and complete all remaining panels. No early acceptance is credited.
+
+The three opportunities are at 50, 75 and 90\%. Tag rules inspect whole groups due by the given fraction. Fixed-count rules use the first $\lceil tG\rceil$ groups in arrival order and require known $G$. We compare linear cumulative error spending \cite{lan} on each design, two categorical confidence sequences (CS) \cite{ws}, a mixture likelihood ratio (LR), and a fixed-count maximin terminal test. Block spending allows two groups to share a tag. We also adapt the Kiefer--Weiss minimax duration criterion \cite{kwtime} to minimize worst expected stopping fraction over $H\le q$ while preserving 90\% of the tag deadline's guaranteed excess power. All designs aim to control false stops over the full feasible null under their stated randomization.
+
+Deadline, advance selection, scalar history and adaptive composition optimize guaranteed reward with weights $(1,.875,.8)$, using only the final weight for the deadline. A fifth fit, called protected, maximizes average detection at $q-4$ and $q-1$, weighting these two totals equally and their respective compositions uniformly. It must match or exceed scalar-history detection on \emph{each} infeasible composition. This uses (\ref{eq:floor}). These three-look fits are separate from the six-look assay policies.
+
+\subsection{Results at common nominal risk}
+\begin{table}[t]
+\centering\small
+\caption{Independent arrivals, $G=100$, $q=15$, 5\% limit. Exact rejection percentages averaged over three compositions. At $H\ge15$ rejection is an error. Save is the simulated percentage of items spared at $H=11$ with equal group sizes.}\label{tab:grid}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Method & $H=11$ & 14 & 15 & 19 & Save\\\midrule
+\tableinput trial_table.tex
+\bottomrule\end{tabular}
+\end{table}
+
+Table~\ref{tab:grid} distinguishes average detection from minimax reward. Protected detects 72.42\% at $H=11$ but trails fixed minimax at $H=14$. Its mean false-stop probability at $H=15$ is 5.00\% versus 4.54\% for scalar history. The nominal limit does not equalize realized risk or cost. Under the \emph{same} reward objective, adaptive and advance values are 0.087399 and 0.087378. The extra timing flexibility buys little here. The duration fit saves more items at $H=11$ but has higher false stops at $H=19$. Confidence sequences protect at unplanned looks too. Their low power here may reflect both this larger obligation and the predictive distributions used.
+
+Under fixed minimax at $q=15$ and 5\% risk, the guaranteed detection rates at the three increasing $G$ are 12.72, 11.55 and 11.16\%. The tag deadline guarantees 10.92\% for all three. Fixing the sample count matters most at small $G$ in this comparison. Across the nine quota and risk combinations one below quota, averaging over the three population sizes and compositions, fixed minimax gives the highest detection in seven and protected in two. All 4,212 independent-arrival simulations agreed with calculated probabilities within six Monte Carlo standard errors plus 0.003 (mean absolute discrepancy 0.189 points). This diagnostic gives no simultaneous coverage.
+
+
+\subsection{A common objective and changing caps}
+The protected rule in Table~\ref{tab:grid} targets mean detection, while scalar history targets the worst weighted reward. To isolate information, we refit both to maximize mean detection, giving half the weight to each of $q-4$ and $q-1$, uniform over \emph{all} compositions at each total. We also fit an unrestricted composition rule. Across three caps, three quotas and three risks this gives 81 fits. At cap one the two information classes coincide and their objectives agree throughout. At $q=15$ and 5\% risk, scalar, unrestricted and protected detection were 37.25, 41.21 and 41.03\% at cap two, versus 29.33, 33.48 and 31.23\% at cap three. The alternative distribution changes with cap. The supplement gives all 5\% comparisons and optimization checks.
+
+\subsection{Testing with the full frame}
+We added (\ref{eq:frame}) alone and in combination with protected composition. The six methods in Table~\ref{tab:fullframe} use the original three-look reward and detection objectives, with the fixed-count minimax rule evaluated once at 90\%. The new replay crosses $q=12,15$, $c=2,3$, $G=20,40,100$, four totals, three compositions, two size patterns and independent or linked arrivals. Each configuration has 4,096 shared orders. Group contributions are zero, one or $c$, with $0,\lfloor H/(2c)\rfloor$ or $\lfloor H/c\rfloor$ full groups. Sizes are either four throughout or the smallest positive size compatible with the contribution. The nominal risk is 5\%.
+
+\begin{table}[t]
+\centering\small
+\caption{Full-frame comparison at $q=15$, $G=20$, four items per group, independent arrivals. Power averages $H=11,14$. Early counts only rejections with items still unmeasured. Risk averages $H=15,19$. All three columns are percentages. Labels average all four totals. Compositions have equal weight.}\label{tab:fullframe}
+\begin{tabular}{@{}rlrrrr@{}}\toprule
+$c$ & Rule & Power & Early & Risk & Labels\\\midrule
+\tableinput frame_table.tex
+\bottomrule\end{tabular}
+\end{table}
+
+At cap two the combined check adds 16.93 points of scheduled detection to protected composition (paired Monte Carlo standard error 0.215 points) and saves another 0.28 measurements per panel. With few groups, all tags may precede the last look. Requiring at least one unmeasured item reduces combined detection to 50.49\%. At cap three this stricter comparison leaves only 0.69 points before rounding between combined and fixed-count detection (43.99 versus 43.29\%). On compact frames, the deterministic check alone detects 67.92\% at cap two and $G=20$. With $G=100$ and four items per group it detects only 0.03\%. All contrasts use unrounded values. The amount of unseen capacity governs the value of knowing the frame.
+
+\subsection{Dependence of delivery times}
+Marginally uniform tags alone do not justify the calibration. At $H=q=15$, $d=3$ and cap two, pairing adjacent groups in decreasing contribution order and sharing each pair's tag with probability one half raises protected risk from 5.00 to 8.57\% by direct summation. With perfectly linked triples and $G=20$, boundary risk averaged over the three compositions is 13.19\% at cap two and 11.39\% at cap three. The frame rule still has zero risk. Taking its union with an invalid test cannot repair that test. The supplement describes recalibration by independent delivery blocks.
+
+\subsection{Numerical assessment of Proposition~\ref{prop:rate}}
+\begin{figure*}[t]
+\centering\includegraphics[width=.97\textwidth]{limits.pdf}
+\caption{Deadline detection at $p=0.75$ and $\alpha=0.05$. The dashed curve is the first-order approximation in (\ref{eq:sharp}). Squares denote certified linear program intervals narrower than the markers. Vertical segments are rigorous bounds, with no point estimate assigned. They quantify uncertainty about the optimum, not sampling error.}\label{fig:limit}
+\end{figure*}
+We crossed $q=10,15,20,30,50,100$, $c=1,2,3$, $\alpha=0.01,0.05,0.10$ and $p=0.50,0.75,0.90$. Assume enough slots to fill $k\ge q$. Of 162 settings, 54 have the exact singleton value $B_q(p)$. We enclosed 72 more optima between rational primal and dual bounds less than $1.4\times10^{-7}$ apart in probability. For 36 larger designs we used explicit lower tests and upper bounds from feasible mixtures. We did not substitute the asymptotic formula for an unavailable optimum.
+
+Figure~\ref{fig:limit} shows that the approximation can err in either direction. At cap two, averaging absolute discrepancies across the nine risk and inspection combinations gives 0.44 points at $q=10$ and 0.06 at $q=50$. At cap one the corresponding error falls from 0.59 at $q=10$ to 0.07 at $q=100$. At cap three it falls from 0.42 to 0.17 between quotas 10 and 20. These calculations use the midpoint only for tight optimization certificates. The largest discrepancy among the 126 resolved cases is 2.07 points at $q=10,c=2,p=0.90,\alpha=0.10$, where $q(1-p)=1$. A small number of unseen positives limits the usefulness of the expansion. The larger-cap bounds at quota 100 are too wide to establish the limiting constant empirically.
+
+\subsection{Computation and uncertainty}\label{sec:compute}
+Write $M=|\mathcal A|$ and $F=|\mathcal F_1|$. For fixed $c$, $M=O(q^c)$ and $F=O((q/p_1)^c)$. The sequential program uses $LM$ first-stop masses and one objective variable. Dense kernels require $O(L^2M^2+LM(F+M))$ numbers. This counts matrix storage, not solver iterations. Precomputed hazards require one lookup per inspection after updating group counts.
+
+At $p=0.75$, the cap-two deadline program grew from 30 cells at quota 10 to 650 at quota 50. Single-process assembly, optimization and certification took 0.017 and 1.666 seconds respectively, with peak working sets of 131 and 319 MB. At quota 100 and cap three the dense probability matrix alone would take 95.93 GB. The supplement reports timings, memory and the full approximation grid. Simulation intervals are pointwise. Bootstrap intervals below resample intact clusters and condition on the fitted rules.
+
+
+\section{Real Data Applications}\label{sec:apps}
+\subsection{Matched comparisons on ToxCast}
+We use retrospectively observed assay responses from the DeepChem MoleculeNet archives \cite{wu,deep,toxcast,file2}. We group by nonisomeric Murcko scaffold \cite{murcko,rdkit}, separating structures without a framework. The list requires 20 compounds and 15 observed positives, with at most two compounds per scaffold. Each of 324 ToxCast endpoints supplies five panels of 200 compounds. The six inspections are at 50, 60, 75, 85, 90 and 95\%, followed by completion. These comparisons disable early acceptance and charge every item in the stopping batch.
+
+Of 1,620 panels, 825 were feasible and 154 had $10\le H\le14$. We maximized mean detection in this near-quota stratum, matching mean feasible rejection at 0.345\% and expected use at 185 labels on the training population. The uniform 5\% constraint applies separately to each feasible population. Scalar history detected 70.50\% and unrestricted composition 72.72\%. Both saved 15 labels (7.50\%). In a separate held-out prefix analysis, frozen detection increased from 70.192 to 72.205\% (2.013 points, exploratory 95\% prefix interval 0.48 to 2.92). Only five prefixes contributed. Mean costs and risks need not remain matched after transfer.
+
+The full-frame check alone detected 65.17\% of all failures but just 7.55\% near quota. It used 196.73 labels per panel. Adding it to the six-look protected fit described below raised near-quota detection from 72.48 to 72.63\% and reduced mean labels from 185.00 to 184.99 in 512 paired orders per panel. These are Monte Carlo estimates. The integrated fitted values average over all tag assignments.
+
+\subsection{Planned archive evaluation}
+The archived plan \cite{plan} specified evaluation of the two unrestricted frozen policies on MUV, ClinTox and SIDER. The plan concerns public records and has no independently verified access history. MUV was designed to reduce analogue bias \cite{muv}. Of its 18 near-quota panels from 14 endpoints, eleven had only singletons and seven had one double. Detection increased from 79.94 to 82.80\% (2.86 points, paired 95\% endpoint interval 1.17 to 4.97). Allowing overlap with training structures changed the gain to 2.24 points [$-0.05$, 4.17]. Only one primary MUV panel was feasible. This evaluation provides limited evidence on repeated groups or mean false stops.
+
+\subsection{Exploratory transfer to kinase assays}
+We next preserved individual assay boundaries in a ChEMBL kinase extract. At $\mathrm{pIC}_{50}\ge8$, 1,342 panels from 892 documents met the size requirement. Among 148 near-quota failures the ToxCast ranking reversed (Table~\ref{tab:kin}). The unrestricted difference was $-22.85$ points (95\% document interval $[-28.71,-17.35]$). Among 95 failures caused by the cap alone it was $-26.95$ points $[-34.49,-19.84]$. The two strata overlap. These intervals use 10,000 paired document resamples.
+
+\begin{table}[t]
+\centering\small
+\caption{Frozen six-look decisions at threshold 8. Rejection percentages. The final row is an error rate. The protected fit was developed after inspecting this reversal.}\label{tab:kin}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Stratum & Panels & Scalar & Free & Protected\\\midrule
+Near quota & 148 & 66.88 & 44.03 & 67.35\\
+Cap only & 95 & 66.03 & 39.08 & 66.15\\
+Feasible &400 &0.525&0.991&0.805\\
+\bottomrule\end{tabular}
+\end{table}
+\begin{figure*}[t]
+\centering\includegraphics[width=.97\textwidth]{case_mix.pdf}
+\caption{Frozen six-look policies at $H=10$--14. Left, composition minus scalar detection in percentage points, rounded to integers. Negative entries favor scalar history. Other panels give counts with shading scaled separately by archive. Dots indicate no observations and blank cells are impossible. The kinase panels use recorded assay boundaries and threshold 8.}\label{fig:support}
+\end{figure*}
+
+For a fixed pair of policies, the expected detection gap on population $n$ depends only on $(H,d)$, since $s=H-2d$. Figure~\ref{fig:support} separates this gap from the frequency of each composition. All 18 MUV panels occupy cells represented among the 154 near-quota ToxCast panels. In contrast, 54 of 148 near-quota kinase panels occupy absent cells. On these 54 panels the mean gap was $-60.49$ points, versus $-1.23$ points on the remaining 94. For example, at $H=11,d=4$ the scalar policy detects essentially every failure and the composition policy detects just 2.18\%. A training objective averaged over observed panels gives no direct reward for detecting failures in absent cells.
+
+For the unrestricted rule the loss on absent cells alone contributes $(54/148)(-60.49)=-22.07$ of the total $-22.85$ points. Document bootstrap intervals for absent and represented cells are $[-68.24,-52.60]$ and $[-2.50,-0.03]$ points. In a specified mixture of near-quota ToxCast with the absent-cell kinase distribution, the gap is $2.218(1-\epsilon)-60.487\epsilon$ points. Replacing just 3.54\% of mass this way erases the gain. This is a sensitivity example. The actual kinase distribution also changes weights among represented cells.
+
+
+\subsection{Protection and its price}
+After observing the reversal we added the 64 constraints in (\ref{eq:floor}) to a new fit using only ToxCast coefficients. The archived policies remain unchanged. The protected rule attained 72.38\% on ToxCast, retaining 1.88 of the original 2.22 points. Its six-look guarantee holds to the tolerance reported in Section~\ref{sec:shift}. The near-quota kinase advantage over scalar history was 0.47 points [0.25, 0.72], while mean false stops increased by 0.280 points [0.195, 0.377]. These retrospective differences are exploratory.
+
+Across all eligible kinase panels the protected rule gained an expected 0.69 correct stops and added 1.12 false stops. Giving the two changes equal weight produces a net change of $-0.32$ per 1,000 panels [$-0.73$, 0.09]. A team that places a high cost on false abandonment has little reason to adopt this rule on these estimates alone. The supplement gives the loss calculation, additional datasets, concentration analyses and measurement-cost scenarios.
+
+\section{Discussion}
+The main minimax result is a limit on detection close to a feasibility boundary. At quota 15, cap two and a 75\% deadline, a 5\% risk budget guarantees only 8.075\% detection. Much larger averages on selected populations answer a different question. Composition can improve detection when scalar totals conceal which feasible witnesses remain plausible. When training omits relevant failure patterns, the advantage can disappear or reverse.
+
+A known frame should be used whenever possible. Its conclusive check is inexpensive and can accompany any calibrated test. The gain depends on unseen capacity. For a small frame, a large increase in scheduled detection may save few labels. Separate batch charges can also erase a reduction in measurements. No actual invoices or prospective laboratory outcomes were collected.
+
+The exact reduction requires the stated positive-group observation model and independent arrival units. Fixed-count designs use different information. Future work includes optimization over the entire size frame, sharper finite bounds near census for $c>1$, and a prospectively registered replay with masked completion. An audit of the delivery mechanism is essential before using a uniform risk claim.
+
+\section*{Reproducibility}
+The supplement documents seeds, sensitivity analyses, solver checks, rational certificates and resource use. Run \texttt{python validation/rebuild.py} from the package root for the numerical studies and \texttt{python analysis/check\_guard.py} for the six-look tolerance check. The anonymous package contains the source, aggregate inputs, frozen policies and verification commands. The additional experiments use stored labels and synthetic arrival paths. Raw structure archives require separate access.
+\IEEEtriggeratref{17}
+\begin{thebibliography}{99}
+\bibitem{bahadur} R. R. Bahadur, Sufficiency and statistical decision functions, \emph{Ann. Math. Statist.}, vol. 25, pp. 423--462, 1954, doi: 10.1214/aoms/1177728715.
+\bibitem{fauss} M. Fau{\ss} and A. M. Zoubir, A linear programming approach to sequential hypothesis testing, \emph{Sequential Analysis}, 2015, doi: 10.1080/07474946.2015.1030981.
+\bibitem{markov} M. Fau{\ss}, A. M. Zoubir, and H. V. Poor, Minimax optimal sequential hypothesis tests for Markov processes, \emph{Ann. Statist.}, vol. 48, 2020, doi: 10.1214/19-AOS1899.
+\bibitem{lan} K. K. G. Lan and D. L. DeMets, Discrete sequential boundaries for clinical trials, \emph{Biometrika}, vol. 70, pp. 659--663, 1983, doi: 10.1093/biomet/70.3.659.
+\bibitem{bing} BinGSD, Exact binomial designs for group sequential trials, \emph{R package documentation}. [Online]. Available: \url{https://search.r-project.org/CRAN/refmans/BinGSD/html/exactdesign.html}
+\bibitem{howard} S. R. Howard, A. Ramdas, J. McAuliffe, and J. Sekhon, Time-uniform, nonparametric, nonasymptotic confidence sequences, \emph{Ann. Statist.}, vol. 49, 2021, doi: 10.1214/20-AOS1991.
+\bibitem{serfling} R. J. Serfling, Probability inequalities for the sum in sampling without replacement, \emph{Ann. Statist.}, vol. 2, pp. 39--48, 1974.
+\bibitem{bardenet} R. Bardenet and O.-A. Maillard, Concentration inequalities for sampling without replacement, \emph{Bernoulli}, vol. 21, pp. 1361--1385, 2015, doi: 10.3150/14-BEJ605.
+\bibitem{ws} I. Waudby-Smith and A. Ramdas, Confidence sequences for sampling without replacement, in \emph{Proc. NeurIPS}, 2020. Extended version: \url{https://arxiv.org/abs/2006.04347}
+\bibitem{bet} I. Waudby-Smith and A. Ramdas, Estimating means of bounded random variables by betting, \emph{J. R. Stat. Soc. B}, vol. 86, pp. 1--27, 2024, doi: 10.1093/jrsssb/qkad009.
+\bibitem{hu} Y. Hu, Z. Zhou, Y. Zhu, and K. Liang, Exact finite-population sequential auditing for selective release from model-proposed candidate sets, \emph{Mathematics}, vol. 14, Art. 3427, 2026, doi: 10.3390/math14183427.
+\bibitem{kato} M. Kato and K. Nakagawa, Sequential audit sampling for finite populations with exact and simulation-based guarantee, arXiv:2604.06116v2, 2026.
+\bibitem{celis} L. E. Celis, D. Straszak, and N. K. Vishnoi, Ranking with fairness constraints, in \emph{Proc. ICALP}, 2018, doi: 10.4230/LIPIcs.ICALP.2018.28.
+\bibitem{edmonds} J. Edmonds, Matroids and the greedy algorithm, \emph{Math. Program.}, vol. 1, pp. 127--136, 1971, doi: 10.1007/BF01584082.
+\bibitem{gorski} J. Gorski, K. Klamroth, and J. Sudhoff, Biobjective optimization problems on matroids with binary costs, \emph{Optimization}, vol. 72, pp. 1931--1960, 2023, doi: 10.1080/02331934.2022.2044479.
+\bibitem{lendl} S. Lendl, B. Peis, and V. Timmermans, Matroid bases with cardinality constraints on the intersection, \emph{Math. Program.}, vol. 194, pp. 661--684, 2022, doi: 10.1007/s10107-021-01642-1.
+\bibitem{blackwell} D. Blackwell, Equivalent comparisons of experiments, \emph{Ann. Math. Statist.}, vol. 24, pp. 265--272, 1953, doi: 10.1214/aoms/1177729032.
+\bibitem{lehmann} E. L. Lehmann and J. P. Romano, \emph{Testing Statistical Hypotheses}, 3rd ed. Springer, 2005, doi: 10.1007/0-387-27605-X.
+\bibitem{kwtime} A. Novikov and F. Farkhshatov, Design and performance evaluation in Kiefer--Weiss problems when sampling from discrete exponential families, \emph{Sequential Analysis}, vol. 41, pp. 417--434, 2022, doi: 10.1080/07474946.2022.2109673.
+\bibitem{wu} Z. Wu \emph{et al.}, MoleculeNet: A benchmark for molecular machine learning, \emph{Chem. Sci.}, vol. 9, pp. 513--530, 2018, doi: 10.1039/C7SC02664A.
+\bibitem{deep} DeepChem, MoleculeNet datasets, documentation. [Online]. Available: \url{https://deepchem.readthedocs.io/en/stable/api_reference/moleculenet.html}
+\bibitem{toxcast} A. M. Richard \emph{et al.}, ToxCast chemical landscape: Paving the road to 21st century toxicology, \emph{Chem. Res. Toxicol.}, 2016, doi: 10.1021/acs.chemrestox.6b00135.
+\bibitem{file2} DeepChem, ToxCast archive. [Online]. Available: \url{https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/toxcast_data.csv.gz}
+\bibitem{murcko} G. W. Bemis and M. A. Murcko, The properties of known drugs. 1. Molecular frameworks, \emph{J. Med. Chem.}, vol. 39, pp. 2887--2893, 1996, doi: 10.1021/jm9602928.
+\bibitem{rdkit} RDKit, Open-source cheminformatics, release 2026.09.1. [Online]. Available: \url{https://www.rdkit.org/}
+\bibitem{plan} Anonymous, External evaluation of two frozen quota stopping rules, analysis plan and frozen policies. Files supplied for review. Public locator withheld for anonymous review.
+\bibitem{muv} S. G. Rohrer and K. Baumann, Maximum unbiased validation (MUV) data sets for virtual screening based on PubChem bioactivity data, \emph{J. Chem. Inf. Model.}, vol. 49, pp. 169--184, 2009.
+\end{thebibliography}
+\end{document}

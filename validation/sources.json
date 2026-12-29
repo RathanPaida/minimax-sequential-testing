@@ -1,0 +1,75 @@
+{
+  "rdkit": "2026.09.1",
+  "files": {
+    "ames": {
+      "sha256": "825c2b4c31c9cec81aa32eb394fd24e6b32ee4959905d4272e56483ecb6f3e16",
+      "rows": 7278,
+      "invalid": 0,
+      "unique": 6729,
+      "conflict": 0,
+      "overlap": 2229,
+      "assigned_elsewhere": 23,
+      "retained": 4477,
+      "novel_scaffold": 2343
+    },
+    "herg_karim": {
+      "sha256": "b47cbff0d65bbb5c6ade5ecd4c5bab20158c6cbf631a68f355efbe7e5fafc099",
+      "rows": 13445,
+      "invalid": 0,
+      "unique": 11523,
+      "conflict": 66,
+      "overlap": 1843,
+      "assigned_elsewhere": 19,
+      "retained": 9595,
+      "novel_scaffold": 9075
+    },
+    "cyp2d6_veith": {
+      "sha256": "1b50a2f02a6d9c02d29fd9e3684d661f64bfe8afb1fea09e5ffb3d54174c411b",
+      "rows": 13130,
+      "invalid": 0,
+      "unique": 12912,
+      "conflict": 25,
+      "overlap": 4959,
+      "assigned_elsewhere": 2982,
+      "retained": 4946,
+      "novel_scaffold": 4132
+    },
+    "cyp3a4_veith": {
+      "sha256": "4c85a4cea9ffadd36fdd188f96b866d1d8db5d333a6d423172cf4363a585565a",
+      "rows": 12328,
+      "invalid": 0,
+      "unique": 12145,
+      "conflict": 6,
+      "overlap": 4764,
+      "assigned_elsewhere": 3047,
+      "retained": 4328,
+      "novel_scaffold": 3572
+    },
+    "tox21": {
+      "sha256": "45d09792492ce049039dd24aa27b07fc79ce20c573187d4d90bcd178c0c0d360",
+      "additional_unique": 7701
+    },
+    "toxcast_data": {
+      "sha256": "02c8b96da666884a13746e4891fc10b4f81f51fa14e0060df1db7da0223b46c6",
+      "additional_unique": 2054
+    },
+    "muv": {
+      "sha256": "b47b5e92b2b76ed2f665a2e3c8795051cab6d394b3a7c7a88b3f0188cda558a0",
+      "additional_unique": 92753
+    },
+    "sider": {
+      "sha256": "4cc7ccb20dded475853c583596e227116c222c6ca7dbb40159bdbe9ee3f099b9",
+      "additional_unique": 552
+    },
+    "clintox": {
+      "sha256": "7324a84a180ad9068d3847677c85d58e8432e82b3ae6ac95cf0e98b3a58d9697",
+      "additional_unique": 808
+    },
+    "kinase": {
+      "sha256": "1f73691613ffa21d2c3f4dbdb18a03bdf8e1aa3a05d24fc5ba4edf02a91ae83d",
+      "additional_unique": 251084
+    }
+  },
+  "plan": "17229e58f46a97bc3c764e930949f39685539b8263a37c39a6dcb649f365942a",
+  "digest": "adae02afedc58f94a94537432362cede35733a7618e427b572700717c3c34d8b"
+}

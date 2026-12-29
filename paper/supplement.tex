@@ -1,0 +1,817 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx,cite,url}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newcommand{\risk}{\mathcal R}
+\newcommand{\E}{\mathbb E}
+\setlength{\emergencystretch}{1.4em}
+\makeatletter\let\tableinput\@@input\makeatother
+\begin{document}
+\title{Supplement to Exact Minimax Sequential Testing for Quota Infeasibility in Grouped Finite Populations}
+\author{Anonymous Authors}
+\markboth{Supplementary Material}{Minimax Sequential Testing}
+\maketitle
+\renewcommand{\thetable}{S\Roman{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\section{Scope and notation}
+This document supplies proofs, numerical bounds, experimental details and secondary applications for the eight-section main article. A group contributes its number of positives clipped at cap $c$. A feasible population has $N\ge k$ capped slots and $H\ge q$ capped positives. Unless specified, the application uses $k=20,q=15,c=2$ and $\alpha=0.05$. Scalar history retains the successive totals. Composition retains the numbers of groups contributing each positive amount. The uniform risk bound refers to each fixed feasible population. Rates over archived panels are separate averages.
+
+\section{Deterministic calibration}
+The deterministic example in the main article uses the four checkpoints 10, 25, 50 and 75\%, followed by a census. At cap two, $P_t$ counts positive groups and $D_t$ counts those contributing two. Each tuple lists the largest permitted $P_t$ for successive $D_t$. Monotonicity means a down-set in these two coordinates. Theorem 1 reduces the worst-case risk to the eight witnesses $(15-2j,j)$ by erasing extra positives.
+\subsection{Exact calculation}
+Suppose rejection is enabled at $1/2$ and $3/4$. For $n$ groups of one type the probability of observing $i$ by half and $j$ by three quarters is
+\begin{equation}\label{eq:mass}
+ B_n(i,j)={n\choose j}{j\choose i}2^i/4^n,\quad i\le j.
+\end{equation}
+Each early group has two possible quarters. A later arrival has one, as does a group still unseen. Multiply the two type-specific masses and sum over paths that cross either boundary, counting each path once. Call the resulting probability $\risk_{s,d}(r_1,r_2)$. All comparisons with the risk budget use integer arithmetic.
+
+For additional looks, keep the weight of surviving partial assignments of each type. If $\delta$ new tag positions open and $u_i$ groups of contribution $i$ remain, an increment $x_i$ has multiplier $\prod_i {u_i\choose x_i}\delta^{\sum_i x_i}$. Weight each survivor by the number of assignments of its remaining groups to later tags before computing cumulative risk. Remove crossed states. For general $c$, enumerate nonnegative counts satisfying $\sum_{i=1}^c i n_i=q$. The argument is unchanged for lower sets in the numbers of groups contributing at least $i$. The state space grows with quota and cap.
+
+Set $k=20$, $q=15$, $c=2$ and $\alpha=0.05$. At 10\% or 25\%, even observing no positive groups cannot justify rejection by a deterministic lower set. Under a feasible population with seven doubles and a singleton, that event at 25\% has probability $(3/4)^8>0.10$. Every nonempty lower set contains this state. The first two looks can still establish feasibility. We call this a two-look rejection design.
+
+\begin{table}[t]
+\caption{Maximum allowed positive groups by observed double count. Each tuple begins at zero doubles. Risk is the exact worst case across all looks, rounded to percent.}\label{tab:rules}
+\centering\small
+\begin{tabular}{@{}lllr@{}}\toprule
+Rule & Half & Three quarters & Risk\\\midrule
+Original scalar & $(2,1)$ & $(5,4,3)$ & 4.327\\
+Later scalar & $(1)$ & $(6,5,4,3)$ & 3.281\\
+Composition C & $(3,1)$ & $(6,5,3)$ & 4.327\\
+Maximin M & $(3,1)$ & $(7,5,4)$ & 4.547\\\bottomrule
+\end{tabular}
+\end{table}
+
+\setcounter{theorem}{1}
+\begin{theorem}[Enlargement at equal worst-case risk]\label{th:enlarge}
+Rule C in Table~\ref{tab:rules} contains the original scalar rejection events on every path. Both have worst-case false-stop probability $709/16384$.
+\end{theorem}
+\begin{IEEEproof}
+The original scalar cutoffs on $H_t$ are two and five. Rule C adds three singletons at half and a total of six with at most one double at three quarters. These are down-sets. Substituting the eight witness populations into (\ref{eq:mass}) yields the risks in Table~\ref{tab:cert}. The same population maximizes both columns. Inclusion follows directly at both looks.
+\end{IEEEproof}
+For example, with three singleton groups at half the scalar rule continues while C stops. With a pair and a singleton both continue. The improvement cannot reduce detection on an infeasible fixed panel. On some feasible panels it increases risk. Equality of the two maxima does not imply equality for each panel.
+
+\begin{table}[t]
+\caption{Finite certificate. Columns two through four give false-stop percentages at $H=15$. The last column gives detection at $H=14$. The remaining $H-2d$ contributions are singletons.}\label{tab:cert}
+\centering\small
+\begin{tabular}{rrrrr}\toprule
+$d$ & Original & C & M & M at 14\\\midrule
+\tableinput certificate.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Sharp maximin value]\label{th:opt}
+Among deterministic rules whose rejection set at each of the four planned looks is a down-set of the current $(P_t,D_t)$, subject to uniform 5\% risk, the largest possible minimum detection probability over $10\le H\le14$ is
+\begin{equation}
+ V=244301/4194304\ \simeq\ 5.825\%.
+\end{equation}
+Rule M attains $V$. The result also holds with the minimum taken over all $H<15$.
+\end{theorem}
+\begin{IEEEproof}
+Consider the feasible population having 15 singletons. Along paths without doubles each rule reduces to scalar cutoffs. At half a cutoff of four gives $\Pr\{\mathrm{Bin}(15,1/2)\le4\}=0.05923$. At three quarters a cutoff of eight gives $\Pr\{\mathrm{Bin}(15,3/4)\le8\}=0.05662$. Either marginal alone violates the budget. Therefore on the alternative with 14 singletons the rejection event is contained in the union of at most three arrivals by half or at most seven by three quarters. By (\ref{eq:mass}) this union has probability $V$. This proves an upper bound for every rule in the class.
+
+Rule M realizes both limiting cutoffs on singleton paths. For a panel with $H<14$, adding singleton contributions to reach 14 can only decrease rejection probability. It therefore suffices to evaluate the eight compositions at 14. Their minimum is $V$, at zero doubles (Table~\ref{tab:cert}). The maximum at 15 is $11919/262144<0.05$, at five doubles, so main Theorem 1 gives uniform validity.
+\end{IEEEproof}
+The margin over the 5\% coin is only 0.825 points. The proof does not extend to thresholds that depend on previous counts, the number of inspected zero groups, a different time grid or arbitrary randomized decisions. The all-singleton upper bound holds for mixtures of individually valid deterministic policies. A randomization constrained only on average is a larger class.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.97\textwidth]{frontier.pdf}
+\caption{Policy trade-offs under the specified design. (a) Each point is a valid pair of lower sets. The line connects the five nondominated policies for mean detection and mean uninspected tag fraction, weighting totals 10--14 equally and compositions equally within a total. Several policies coincide. (b) Detection at $H=14$ depends sharply on how positives are distributed. Maximizing the worst case does not maximize power at every composition.}
+\label{fig:front}
+\end{figure*}
+
+\subsection{Enumerating the trade-off}
+For each look, append nonincreasing integer thresholds for successive values of $D_t$, with $D_t\le r[D_t]$ whenever defined. Prune a partial tuple if it already exceeds the uniform risk limit when used alone. Adding any states can only increase that risk. The two lists have 8 and 112 admissible tuples. Of 896 pairs, 753 meet the joint budget and six are maximal under inclusion. For comparison the only maximal scalar pairs on $H_t$ are $(2,5)$ and $(1,6)$. Marginal cutoffs of three at half and seven at three quarters give worst risks 6.25\% and 7.06\%, and the joint corner $(2,6)$ gives 5.40\%.
+
+For an infeasible population, let $a$ be the probability of stopping by half and $b$ the probability by three quarters. The expected uninspected fraction of the tag range is $(a+b)/4$. This index measures timing, not compound savings. Under the weighting in Fig.~\ref{fig:front}, M maximizes this index at 6.88\%, with mean power 18.27\%. The highest mean power is 20.74\%, attained with earlier cutoff $(0)$ and later tuple $(7,6,5,3)$, leaving 5.31\% of the range. The best choice depends on the cost of waiting.
+
+
+\section{Randomized tests and timing certificates}
+The deadline rule R denotes the monotone randomized test in main Theorem 4 and its corollary. The sequential variables in main Theorem 5 are conditional first-stop masses. For a population $n$, $K_{nj}(x)$ denotes its independent binomial mass at look $j$. The reverse transition from current count $x$ at $p_j$ to earlier counts at $p_i$ thins the observed groups with probability $p_i/p_j$. Dividing the first-stop mass by the conditional survival probability gives the hazard used in replay. Table~\ref{tab:delay} uses a 5\% risk limit, quota 15 and cap two. A correct rejection at half earns one unit, at three quarters it earns $w$, and waiting until census earns zero. The advance procedure randomizes between the two times before seeing the panel.
+\begin{table}[t]
+\centering\small
+\caption{Worst-case weighted detection, in percent. Scalar uses the full total-count path. Advance chooses one composition look before sampling. Adaptive uses main Theorem 5. Excess and timing are adaptive gains over the 5\% coin and advance, in points.}\label{tab:delay}
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+$w$ & Scalar & Advance & Adaptive & Excess & Timing\\\midrule
+\tableinput timing.tex
+\bottomrule\end{tabular}
+\end{table}
+
+Table~\ref{tab:delay} brackets 24 optima. We converted approximate solutions to rational feasible policies by uniform contraction, normalized nonnegative dual prices on the power rows and applied the unit-box dual bound of main Section III. Every gap was below $10^{-7}$ in probability units. At $w=0.8$ the best single fixed time earns $\max(6.655,0.8\times8.075)=6.655\%$. Randomizing the time in advance raises this to 6.698\%, and adaptation to 6.800\%. The adaptive gain is positive but small. The larger 0.825-point gap to the scalar history measures information value under a common objective. At $w=0.5$ the first look alone suffices to reported precision. At $w=1$ the last look suffices exactly.
+\subsection{Changing the number of looks and the quota}
+For $L$ looks the advance mixture has nonnegative time weights $\rho_j$ summing to one and $b_j(x)\le\rho_j$. An unused weight may be assigned to any look that never rejects. We compared this benchmark with the adaptive program at five quota--cap pairs on three grids. We varied the final reward over $0.50,0.75,0.80,0.85,0.90,1$ and interpolated linearly from one at the first look in inspection probability. The grids in Table~\ref{tab:wider} end at different times. The two- versus three-look comparison keeps the same endpoints.
+
+\begin{table}[t]
+\centering\small
+\caption{Largest adaptive gain over the advance mixture in percentage points across six final rewards. Grids in percent are $(50,75)$, $(50,60,75)$ and $(50,75,85,90,95)$. Zeroes are rounded.}\label{tab:wider}
+\begin{tabular}{rrrrr}\toprule
+Quota & Cap & Two & Three & Five\\\midrule
+\tableinput delays.tex
+\bottomrule\end{tabular}
+\end{table}
+
+All 180 program values in this comparison have rational lower and upper bounds separated by less than $10^{-6}$ in probability. Some repeat earlier settings. At quota 15 and cap two, adding the 60\% look raises the maximum gain from 0.110 to 0.135 points. The largest observed gain was 0.219 points at quota ten, cap two, five looks and final reward 0.50. This maximum describes the sampled settings. The next results give bounds beyond those settings. Access to a later deadline and adaptation within a schedule are different interventions.
+\section{Proof of the sharp deadline and timing results}\label{sec:sharpfull}
+Throughout, $c$ and $0<\alpha<1$ are fixed. All error bounds below are uniform over compositions. Write $\delta=1-p$, $R=q\delta\to\infty$, with $p$ bounded below by a positive constant. We first exhibit a rule with the desired power, then use the same least favorable comparison for both upper bounds. The additional random variables below are private coins used to define a test statistic.
+
+\subsection{Lower bound by matching three moments}
+For $v>0$ and bounded $d$, let $Z(v,d)$ be a mean-zero variable on the two roots of $z^2=dz+v$, with probabilities chosen to give mean zero. Its second, third and fourth moments are $v,dv,(d^2+v)v$. Set $Z(0,d)=0$. Take independent copies throughout. The reference increment
+\[
+ Y=p+Z(cp\delta,c(1-2p))
+\]
+has mean $p$, variance $cp\delta$ and third central moment $c^2p\delta(1-2p)$. Its centered absolute moments of orders three and four are $O(\delta)$ by bounded support.
+
+For a type $i$ group, contribute zero if unseen and $i+Z(v_i,d_i)$ if seen, where
+\[
+ v_i=i(c-i)\delta,\quad
+ d_i=(c+i)(1-2p)-3i\delta.
+\]
+Call the resulting variable $U_i$. Its mean is $ip$ and variance $i^2p\delta+pv_i=icp\delta$. Its third central moment equals
+\[
+ i^3p\delta(1-2p)+3pi\delta v_i+pd_iv_i
+ =ic^2p\delta(1-2p).
+\]
+Thus $U_i$ matches a sum of $i$ copies of $Y$ through order three. Both centered fourth moments are $O(\delta)$, since $i\le c$ and the probability of noninspection is $\delta$. Negative simulated contributions are allowed. The group type is needed only if inspected.
+
+Add independent normal noise with standard deviation $b=R^{2/5}$ to the sum. Let $F_h$ be the distribution function of the similarly smoothed sum of $h$ reference increments. For every population of total $h\le 2q$ the resulting distribution function differs from $F_h$ by at most
+\[
+ \epsilon_R=C R/b^4=o(R^{-1/2})
+\]
+for a sufficiently large fixed $C$. Indeed, replace one group at a time by its reference block. Conditional on all other blocks the smoothed threshold function is a normal distribution function with fourth derivative bounded by a constant times $b^{-4}$. Taylor expansion about the common mean cancels the first three orders, leaving $O(\delta/b^4)$ per group.
+
+Choose threshold $u$ by $F_q(u)=\alpha-\epsilon_R$ for sufficiently large $R$. Put $\sigma_h^2=hcp\delta$. The Berry--Esseen inequality for independent identically distributed variables gives a uniform distribution function error $O(R^{-1/2})$ before smoothing for $q/2\le h\le 2q$, since the third absolute centered moment is $O(\delta)$. Consequently $(u-qp)/\sigma_q\to z_\alpha$, as $b/\sigma_q\to0$. For the smoothed density $f_h$, integration by parts against the normal kernel gives
+\[
+ f_h(u)=\frac{1}{\sqrt{\sigma_h^2+b^2}}
+ \phi\left(\frac{u-hp}{\sqrt{\sigma_h^2+b^2}}\right)
+ +O(R^{-1/2}/b).
+\]
+Indeed the integral of the absolute derivative of that kernel is $O(1/b)$. Also $\|f'_h\|_\infty=O(b^{-2})$. For every fixed $M$ and $|h-q|\le M\sqrt R$ we have
+\[
+ F_h(u)-F_{h+1}(u)=p f_h(u)+O(b^{-2})
+\]
+by expanding $\mathbb E F_h(u-Y)$. The leading term is uniformly positive of order $R^{-1/2}$ on this window. In particular at $h=q-1$ the difference is $\phi(z_\alpha)\sqrt{p/(cR)}+o(R^{-1/2})$.
+
+Outside this window with $h\le 2q$, the reference variance including noise is $O(R)$. Taking $M$ sufficiently large, Chebyshev's inequality places $F_h(u)$ below $\alpha/2$ on the upper side and above $(1+\alpha)/2$ on the lower side. For $h>2q$ use the actual statistic directly. Its mean is $hp$, its variance is $hcp\delta+b^2$, and its mean exceeds $u$ by at least a fixed multiple of $h$ for large $q$. Its lower tail is uniformly $o(1)$. Hence rejection below $u$, suppressed when quota is already observed, has size at most $\alpha$. Its minimum power is at least $F_{q-1}(u)-\epsilon_R$, giving the claimed lower bound. The argument needs no global monotonicity of simulated contributions.
+
+\subsection{Upper bound by varying the number of singletons}
+Take $p=p_e$ for timing and use the single look $e=L=1$ for a deadline. Choose $s$ within $c$ of $qR^{-1/4}$ such that $q=s+cm$ for integer $m$. Then $s=o(q)$ and $s\delta\sim R^{3/4}$. Use populations consisting only of singletons and full groups of type $c$. For $c=1$ the two classes can be artificially distinguished, giving an upper bound even in that richer experiment. In this order of coordinates define
+\[
+ \begin{aligned}P&=(s-1,m),&N&=(s,m),\\ B&=(s-c,m+1),&D&=(s-c,m).\end{aligned}
+\]
+Use the same letters for their path laws. The alternative $P$ has total $q-1$ and the null mixture $Q=(1-1/c)N+B/c$ has total $q$ in either component.
+
+At a look with inspection probability $t=p_e$ or $p_L$, for any path function $0\le g\le1$ measurable by then,
+\begin{equation}\label{eq:contrast}
+ \begin{aligned}\mathbb E_P g-\mathbb E_Q g&
+ =c^{-1}\mathbb E_B[g Z_t]+o(R^{-1/2}),\\
+ Z_t&=\frac{(m+1)t-X}{(m+1)(1-t)},\end{aligned}
+\end{equation}
+where $X$ counts inspected full groups. To prove this, write $b_n$ for the $\mathrm{Bin}(n,t)$ mass sequence and $\Delta$ for shift by one minus identity. Since $b_{n+1}=(I+t\Delta)b_n$, the difference
+\[
+ b_{s-1}-(1-1/c)b_s-b_{s-c}/c
+\]
+has vanishing constant and first-order terms as a polynomial in $\Delta$ applied to $b_{s-c}$. Its $\ell^1$ norm is $O(1/[st(1-t)])$. Indeed split $s-c$ into two almost equal parts, apply one difference to each binomial factor in their convolution, and use that $\|\Delta b_n\|_1=2\max_x b_n(x)=O([nt(1-t)]^{-1/2})$ by unimodality and Stirling's formula. Further differences cost at most a factor two each. This error is $o(R^{-1/2})$ by the grid assumption. Conditional histories given terminal counts are population independent, so the estimate passes to paths. This replaces $P$ by $(1-1/c)N+D/c$. Finally $dD/dB=1+Z_t$, proving (\ref{eq:contrast}).
+
+Let $E$ denote rejection through $e$. Under $Q$ its probability is at most $\alpha$. Also $B(E)\le\alpha+o(1)$ because $B$ and $N$ differ in only a bounded number of trials in each coordinate, with total variation $o(1)$ by the same first-difference estimate. Under $B$, $Z_p$ has standard deviation $\tau_p=\sqrt{p/[(m+1)(1-p)]}$ and $Z_p/\tau_p$ converges to a standard normal. Its bounded second moment ensures uniform integrability. Set $a=-z_\alpha$. Using $x1_E\le(x-a)_++a1_E$ and $B(E)=Q(E)+o(1)$, we obtain
+\begin{align*}
+ P(E)&\le Q(E)+\frac{\tau_p}{c}
+ \{\phi(a)+a[Q(E)-\alpha]\}+o(R^{-1/2}).
+\end{align*}
+Here the normal expectation of the positive part is $\phi(a)-a\alpha$. The coefficient of $Q(E)$ is positive for large $R$, even if $a<0$. With $Q(E)\le\alpha$ this proves the deadline upper bound since $\tau_p/c\sim\sqrt{p/(cR)}$.
+
+For $e<L$, let $J$ be first rejection after $e$ and before census, $u_0=Q(J)$ and $w=w_{e+1}<1$. Then $Q(E)\le\alpha-u_0$. By (\ref{eq:contrast}) at $t=p_L$, Cauchy--Schwarz and $B(J)\le cu_0$,
+\[
+ P(J)\le u_0+\tau_{p_L}\sqrt{u_0/c}+o(R^{-1/2}).
+\]
+The reward under $P$ is at most $P(E)+wP(J)$. Relative to the deadline bound the extra terms are at most
+\[
+ -(1-w+a\tau_p/c)u_0+w\tau_{p_L}\sqrt{u_0/c}
+ +o(R^{-1/2}).
+\]
+The coefficient inside parentheses tends to $1-w>0$ and $\tau_{p_L}=O(R^{-1/2})$. Maximizing the quadratic in $\sqrt{u_0}$ adds only $O(R^{-1})$ apart from the remainder. Testing at $e$ attains the matching leading term in both policy classes. This proves both expansions.
+
+\section{Numerical assessment of the power expansion}
+\subsection{Finite certificates and reporting convention}
+Let $V$ be the deadline minimax power in main Theorem 4. We compute the exact binomial test $B_q(p)$ for $c=1$. For larger caps we solve the finite program when the concatenated alternative and null kernels have at most 3.2 million entries. This implementation threshold limits the size of the exact-integer arrays. Denote the null and alternative kernels by $R$ and $A$. For a candidate rejection vector $x$ in the unit box, use the lower bound
+\[
+ \min(Ax)\min\{1,\alpha/\max(Rx)\}
+\]
+with multiplier one for zero risk. For nonnegative risk and alternative prices $\lambda,\mu$ with $\sum_i\mu_i>0$, the upper bound is
+\[
+ \frac{\alpha\sum_i\lambda_i+
+ \sum_j[(A^\top\mu-R^\top\lambda)_j]_+}{\sum_i\mu_i}.
+\]
+To see this, weight the power constraints, subtract the weighted risk constraints and maximize the residual over the unit box. We round probabilities and nonnegative prices to multiples of $10^{-12}$, then evaluate the bounds using rational arithmetic, including risk contraction. The checker independently reconstructs each integer kernel row from tag counts. The largest interval width was $1.331\times10^{-7}$ in probability. Finite certification concerns the optimization value and does not rely on an asymptotic error estimate.
+
+\subsection{Larger programs}
+For every design we also use the two lower bounds in Proposition 1. In the thinning bound we round the thinning probability $r$ down to a multiple of $10^{-8}$ by rational bisection, preserving $1-(1-r)^c\le p$. The singleton upper bound is $B_q(p)$. For $c>1$, use the populations in the preceding proof with $s+cm=q$, $s\ge c$ and $m\ge1$. Under the null mixture $Q=(1-1/c)N+B/c$, every admissible rule has risk at most $\alpha$. Therefore the maximum power for testing this simple mixture against $P$ upper bounds $V$. Sort cells by $P(x)/Q(x)$, fill the rejection budget in descending order and randomize at the boundary. Take the smallest upper bound over all such $m$ and the singleton comparison. This finite calculation uses exact rational ratios. The same bounds are intersected with the linear program intervals where available.
+
+\begin{table*}[!t]
+\centering\small
+\caption{Deadline computation at $p=0.75$, $\alpha=0.05$. LP denotes optimization plus certification. Bounds denotes the analytic calculation only. Dense MB is the size of a single double-precision matrix if formed. Peak MB is the measured process working set including Python, libraries and integer arrays.}\label{tab:work}
+\begin{tabular*}{.9\textwidth}{@{\extracolsep{\fill}}rrlrrrrr@{}}\toprule
+Cap & Quota & Method & Cells & Null rows & Dense MB & Seconds & Peak MB\\\midrule
+\tableinput work_table.tex
+\bottomrule\end{tabular*}
+\end{table*}
+Table~\ref{tab:work} reports a fresh Windows process per design, single threaded for common numerical backends. Timers start after import and include the analytic bounds at all three risks, kernel construction when applicable, and the 5\% solve and certificate. These single-run measurements do not estimate a scaling exponent. The switch to bounds explains drops in runtime or memory. Decimal MB denotes $10^6$ bytes.
+
+\subsection{Complete grid}
+Tables SVI--SVIII give percentages. In each pair, $V$ is the binomial optimum (cap one), a tightly certified LP midpoint (cap two through quota 50, cap three through quota 20), or an outward-rounded interval for the remaining designs. Approx.\ is the leading expression including $\alpha$. Missing linear program values are never imputed. Varying $\alpha$ changes the Gaussian density factor and varying $p$ changes the effective distance from census.
+
+\begin{table*}[!t]
+\centering\small
+\caption{Deadline power and first-order approximation at 1\% risk. Brackets indicate deterministic bounds.}
+\begin{tabular*}{.90\textwidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}\toprule
+&&\multicolumn{2}{c}{$p=0.50$}&\multicolumn{2}{c}{$p=0.75$}&\multicolumn{2}{c}{$p=0.90$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+$c$ & $q$ & $V$ & Approx. & $V$ & Approx. & $V$ & Approx.\\\midrule
+\tableinput limit_1.tex
+\bottomrule\end{tabular*}
+\end{table*}
+
+\begin{table*}[!t]
+\centering\small
+\caption{Deadline power and first-order approximation at 5\% risk. Brackets indicate deterministic bounds.}
+\begin{tabular*}{.90\textwidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}\toprule
+&&\multicolumn{2}{c}{$p=0.50$}&\multicolumn{2}{c}{$p=0.75$}&\multicolumn{2}{c}{$p=0.90$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+$c$ & $q$ & $V$ & Approx. & $V$ & Approx. & $V$ & Approx.\\\midrule
+\tableinput limit_5.tex
+\bottomrule\end{tabular*}
+\end{table*}
+
+\begin{table*}[!t]
+\centering\small
+\caption{Deadline power and first-order approximation at 10\% risk. Brackets indicate deterministic bounds.}
+\begin{tabular*}{.90\textwidth}{@{\extracolsep{\fill}}rrrrrrrr@{}}\toprule
+&&\multicolumn{2}{c}{$p=0.50$}&\multicolumn{2}{c}{$p=0.75$}&\multicolumn{2}{c}{$p=0.90$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+$c$ & $q$ & $V$ & Approx. & $V$ & Approx. & $V$ & Approx.\\\midrule
+\tableinput limit_10.tex
+\bottomrule\end{tabular*}
+\end{table*}
+\section{Finite-population benchmarks}\label{sec:grid}
+\subsection{Which information is worth retaining?}
+We varied the number of groups $G\in\{40,100,250\}$, quota $q\in\{8,12,15\}$, risk $\alpha\in\{.01,.05,.10\}$ and final count $H\in\{q-4,q-1,q,q+4\}$. Each population contains $4G$ items, $k=20$ and $c=2$. At a given $H$, we used $d=0,\lfloor H/4\rfloor,\lfloor H/2\rfloor$ doubles and $s=H-2d$ singletons. Two arrival mechanisms complete the 648 settings. Each setting uses 4,096 paths shared across methods. We integrate decision randomization, charge the full stopping batch and complete all remaining panels. No early acceptance is credited.
+
+The three opportunities are at 50, 75 and 90\%. Tag rules inspect whole groups due by the given fraction. Fixed-count rules use the first $\lceil tG\rceil$ groups in arrival order and require known $G$. We compare linear cumulative error spending \cite{lan} on each design, two categorical confidence sequences (CS) \cite{ws}, a mixture likelihood ratio (LR), and a fixed-count maximin terminal test. Block spending allows two groups to share a tag. We also adapt the Kiefer--Weiss minimax duration criterion \cite{kwtime} to minimize worst expected stopping fraction over $H\le q$ while preserving 90\% of the tag deadline's guaranteed excess power. All designs aim to control false stops over the full feasible null under their stated randomization.
+
+Deadline, advance selection, scalar history and adaptive composition optimize guaranteed reward with weights $(1,.875,.8)$, using only the final weight for the deadline. A fifth fit, called protected, maximizes average detection at $q-4$ and $q-1$, weighting these two totals equally and their respective compositions uniformly. It must match or exceed scalar-history detection on \emph{each} infeasible composition. This is the constraint in main Section V. These three-look fits are separate from the six-look assay policies.
+
+\subsection{Common experiment}
+A path starts with $d$ groups contributing two, $H-2d$ contributing one, then zero groups. Independent continuous uniforms implement the tag design at the specified fractions. For partially shared arrivals the second group of each disjoint pair independently copies the first tag with probability 0.5. Random secondary keys order ties. The same underlying draws serve both mechanisms, all risks and all methods. Thus the 648 configurations are dependent. We use 4,096 independent replicates within a configuration, seeding NumPy's default generator with $(694033,G,q,H,d)$. Prefix sums of group sizes give realized measurement counts. Every decision coin is integrated conditional on the path.
+
+\subsection{Calibration of the comparators}\label{sec:calibration}
+At checkpoint $j=1,2,3$, choose the largest scalar cutoff below quota with total crossing probability through $j$ no greater than $j\alpha/3$ for every witness. A cutoff of $-1$ skips rejection. Enumerate contributions through two for the usual rule. For block spending, condition on the partition into linked pairs and singleton groups before drawing their independent tags. A block contributes the sum of its members' capped counts, at most four. Erasing excess positives gives a witness of total $q$ in blocks of size at most four in contribution units. The same monotone argument bounds false stops conditional on every such partition and hence after averaging. The underlying list still permits only two items per scaffold. The block calculation would need revision for larger links or outcome-dependent delivery times.
+
+\emph{Exact sequential hypergeometric control.} Given $G$, inspect the first $\lceil tG\rceil$ groups of a uniform permutation. The marked groups occupy distinct positions. In the recursion replace $\delta^x$ by the falling factorial $(\delta)_x$ for $x$ arrivals, with the analogous substitution for remaining positions. Normalize by $(G)_{s+d}$. Use the same cumulative risk budget, accounting for prior crossings.
+
+\emph{Confidence-sequence control.} We implement the multivariate construction of Waudby-Smith and Ramdas \cite[Appendix C]{ws}. At a fixed-count look let $\mathbf x$ be counts of groups contributing zero, one and two, with $m=\sum x_i$. For candidate totals $\mathbf n$ summing to $G$, the count likelihood and the Dirichlet-multinomial predictive mass are
+\begin{align}
+ L_{\mathbf n}(\mathbf x)&=\prod_{i=0}^2{n_i\choose x_i}/{G\choose m},\\
+ Q(\mathbf x)&=\prod_{i=0}^2{a_i+x_i-1\choose x_i}/{\sum_i a_i+m-1\choose m}.
+\end{align}
+The prior-to-posterior ratio at $\mathbf n$ is $Q/L_{\mathbf n}$. Reject if $Q\ge\max_{\mathbf n:n_1+2n_2\ge q}L_{\mathbf n}/\alpha$ at a scheduled checkpoint. The prior parameters are $(99,1,1)$ and, for sensitivity, $(1,1,1)$. For each candidate $K=n_1+n_2$ with $x_1+x_2>0$ the maximizing $n_2$ is the integer part of $x_2(K+1)/(x_1+x_2)$ clipped to the admissible interval, by the ratio of adjacent likelihoods. With no positive group the likelihood is constant in the split. A valid sequence protects at additional inspection times as well. Its extra flexibility can cost power in a planned design.
+
+\emph{Mixture test.} The mixture LR uses
+\begin{equation}
+ Q_{\rm alt}(\mathbf x)=|\mathcal A|^{-1}
+ \sum_{(s,d)\in\mathcal A} L_{(G-s-d,s,d)}(\mathbf x).
+\end{equation}
+Reject if this mass is positive and at least the maximum feasible likelihood divided by $\alpha$. All alternatives fit because $G\ge q$. Exchangeability cancels the count multiplicity in ratios of ordered sample probabilities. Under any feasible population the mixture likelihood divided by the true likelihood is a nonnegative supermartingale starting at one. At each step, summing only over next observations possible under the true law can only reduce its conditional expectation. Crossing implies that this ratio reaches $1/\alpha$, giving the stated risk bound by Ville's inequality. This argument requires a uniform random permutation and does not apply to the paired stress test.
+
+Fixed minimax optimizes one randomized decision per subquota cell at $m_3$. Use the multivariate hypergeometric kernel and impose every feasible risk constraint with $s+d\le G-m_3+q-1$. Larger totals must expose at least $q$ positive groups. For the tag-based minimax duration comparison, let $D$ be the optimal deadline power at 90\%. Constrain every infeasible power to be at least $\alpha+0.9(D-\alpha)$. Maximize
+\begin{equation}
+ \min_{n:H(n)\le q}\sum_{j,x}(1-p_j)K_{nj}(x)b_j(x)
+\end{equation}
+subject also to the full feasible risk constraints. This is a restricted Kiefer--Weiss criterion \cite{kwtime} with normalized time one on completion. Including arbitrarily rich feasible populations in the duration objective would force worst-case expected time to one, since rejection becomes vanishingly rare. The 90\% retention level is a design choice. We use no fitted economic utility in these simulations.
+
+
+\subsection{Results at common nominal risk}
+\begin{table}[t]
+\centering\small
+\caption{Independent arrivals, $G=100$, $q=15$, 5\% limit. Exact rejection percentages averaged over three compositions. At $H\ge15$ rejection is an error. Save is the simulated percentage of items spared at $H=11$ with equal group sizes.}\label{tab:grid}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Method & $H=11$ & 14 & 15 & 19 & Save\\\midrule
+\tableinput trial_table.tex
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.98\textwidth]{comparators.pdf}
+\caption{When the decision changes. A, exact detection under independent tags as singleton contributions are replaced by doubles. B, exact independent and simulated paired false stops at $H=15,d=3$ under independent and partially shared tags. Bars span 1.96 Monte Carlo standard errors. The dashed line marks 5\%. A and B use Table~\ref{tab:grid}'s design. C, expected savings against one census for the six-look ToxCast fit with a scalar detection floor. Points on the zero line mark break-even variable costs under the plate model in Section~\ref{sec:billing}.}\label{fig:comp}
+\end{figure*}
+
+Table~\ref{tab:grid} distinguishes average detection from minimax reward. Protected detects 72.42\% at $H=11$ but trails fixed minimax at $H=14$. Its mean false-stop probability at $H=15$ is 5.00\% versus 4.54\% for scalar history. The nominal limit does not equalize realized risk or cost. Under the \emph{same} reward objective, adaptive and advance values are 0.087399 and 0.087378. The extra timing flexibility buys little here. The duration fit saves more items at $H=11$ but has higher false stops at $H=19$. Confidence sequences protect at unplanned looks too. Their low power here may reflect both this larger obligation and the predictive distributions used.
+
+Under fixed minimax at $q=15$ and 5\% risk, the guaranteed detection rates at the three increasing $G$ are 12.72, 11.55 and 11.16\%. The tag deadline guarantees 10.92\% for all three. Fixing the sample count matters most at small $G$ in this comparison. Across the nine quota and risk combinations one below quota, averaging over the three population sizes and compositions, fixed minimax gives the highest detection in seven and protected in two. All 4,212 independent-arrival simulations agreed with calculated probabilities within six Monte Carlo standard errors plus 0.003 (mean absolute discrepancy 0.189 points). This diagnostic gives no simultaneous coverage.
+
+\begin{table}[t]
+\centering\small
+\caption{Detection (\%) one below quota. Independent arrivals, equal weight on the three simulated compositions. Fixed minimax uses known $G$. Scalar history, adaptive and protected use tag fractions, so their exact powers here do not depend on $G$.}\label{tab:moregrid}
+\begin{tabular}{@{}rrrrrrrr@{}}\toprule
+&&\multicolumn{3}{c}{Fixed minimax, $G$}&\multicolumn{3}{c}{Tag design}\\
+$q$ & $\alpha$ (\%) & 40 &100&250& Hist. & Adapt. & Prot.\\\midrule
+\tableinput design_table.tex
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{table*}[t]
+\centering\small
+\caption{All methods at $H=q-1$. Entries give independent-arrival detection in percent by quota and nominal risk. Each cell averages calculated probabilities over three population sizes and three compositions with equal weights. Zeroes include rounding. These designs have different information and objectives.}\label{tab:full}
+\begin{tabular*}{.94\textwidth}{@{\extracolsep{\fill}}lrrrrrrrrr@{}}\toprule
+ &\multicolumn{3}{c}{$q=8$}&\multicolumn{3}{c}{$q=12$}&\multicolumn{3}{c}{$q=15$}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Risk &1\%&5\%&10\%&1\%&5\%&10\%&1\%&5\%&10\%\\\midrule
+\tableinput complete_grid.tex
+\bottomrule\end{tabular*}
+\end{table*}
+Table~\ref{tab:full} shows that risk and quota change the ranking. At $q=8$, raising risk from 1 to 10\% moves protected from 0.21 points below fixed minimax to 3.18 points above. At $q=12$ fixed minimax leads the same comparison at every risk level. This is a finite grid of alternatives. The minimax fits impose their guarantees across all infeasible compositions.
+
+\subsection{Isolating the information gained from composition}\label{sec:captest}
+In the preceding comparison the protected and scalar rules optimize different objectives. To isolate the information effect, we refit both with the \emph{same} objective, calendar and risk limit. For each $c=1,2,3$, each of the three quotas and each risk level, let $\mathcal A_h$ be the set of contribution vectors with capped total $h$, and let $\pi_b(n)$ denote the probability of early rejection. We maximize
+\begin{equation}
+ J(b)=\frac12\sum_{h\in\{q-4,q-1\}}\frac{1}{|\mathcal A_h|}
+ \sum_{n\in\mathcal A_h}\pi_b(n).
+\end{equation}
+The design weights every possible composition at a given total equally. The three looks are at 50, 75 and 90\%. We impose the feasible-population risk limit separately on the full scalar history and on composition. We then refit composition with the additional constraint $\pi_b(n)\ge\pi_S(n)$ for every infeasible $n$, where $S$ is this new scalar optimum. All three fits use randomization. There is no additional matching of average risk or measurement expense here.
+
+\begin{table}[t]
+\centering\small
+\caption{Common objective at 5\% risk. Mean detection $J$ in percent for scalar history, unrestricted composition and composition with a detection floor. Last two columns give gains over scalar history in percentage points.}\label{tab:captest}
+\begin{tabular}{@{}rrrrrrr@{}}\toprule
+$c$ & $q$ & Scalar & Free & Floor & Free gain & Floor gain\\\midrule
+\tableinput cap_table.tex
+\bottomrule\end{tabular}
+\end{table}
+
+The equality at $c=1$ is a negative control. When each positive group contributes one, the scalar sequence records the entire positive-group count history. Thus the two information classes have equal optimum, which the solver recovers at all nine quota and risk combinations. At $q=15,c=2$ composition adds 3.96 points, of which 3.77 remain with the floor (Table~\ref{tab:captest}). At $c=3$ the analogous gains are 4.15 and 1.90 points. Raising the cap changes the set of populations being averaged. Interpret each contrast within its row. In particular, these gains need not equal the gap at $H=11$ in Table~\ref{tab:grid}.
+
+\paragraph{Checking the optimization}
+For a maximization with objective $v^\top x$, constraints $Ax\le b$, $Ex=0$ and $0\le x\le1$, any $\lambda\ge0$ and unrestricted $\eta$ give the upper bound
+\begin{equation}
+ b^\top\lambda+\sum_i [v-A^\top\lambda+E^\top\eta]_{i,+}.
+\end{equation}
+Indeed, add the nonnegative slack term and the zero equality term to the objective, then maximize each coordinate on the unit interval. We used the scaled solver multipliers, projected inequality multipliers to nonnegative values and included the positive residuals above. We also reconstructed the hazards and checked every finite risk row. All 81 numerical upper bounds differed from achieved objectives by less than $2\times10^{-11}$ for the programs with the stated numerical margins. This is a floating-point diagnostic. The finite rational certificates elsewhere apply to the specified original designs.
+
+\subsection{Group size and dependent arrivals}
+At fixed $H=11$, protected detection falls from 92.82 to 51.11\% as $d$ increases from zero to five (Fig.~\ref{fig:comp}A). Keeping the contributions fixed while changing item counts leaves rejection probabilities unchanged. With four items per group the mean saving is 7.48\%. Assigning 12 items to the first fifth of groups in descending contribution order and two to the rest yields 7.90\%. Giving the last fifth the large groups yields 7.36\%. Early rejection tends to leave more positive groups unseen.
+
+Dependence among fixed labels is unrestricted. Dependence among \emph{arrival times} changes the design. Pair adjacent groups after sorting by contribution. Independently for each pair, with probability one half give both groups the same uniform tag. Otherwise draw independently. This preserves marginal inclusion and deliberately clusters similar contributions. At $H=q=15,d=3$ the protected rule falsely stops 9.06\% of panels (95\% pointwise Hoeffding interval 6.94--11.19\%). See Fig.~\ref{fig:comp}B. If linked blocks contain at most two groups, calibrate scalar spending for independent blocks of maximum contribution four. This reduces the estimate to 0.42\% but detects only 5.00\% at $H=11$ under independent arrivals. Direct summation over the paired arrival law gives false-stop rates of 8.57\% for protected and 0.55\% for block spending at this setting. Even a 10\% chance of sharing gives 5.80\% for protected. Calibrate for the actual delivery units.
+
+\paragraph{Direct dependence calculation}
+At $H=q=15,d=3$ there are three doubles and nine singletons, hence six pairs before the zero groups. Write $w=(.50,.25,.15,.10)$ for probabilities of the four arrival windows including completion. If the link probability is $\rho$, a pair has joint window probabilities
+\begin{equation}
+ (1-\rho)w_i w_j+\rho w_i\mathbf1\{i=j\}.
+\end{equation}
+Convolve these six pair laws over increments in the first three windows for each contribution type. For each resulting cumulative path, integrate private decisions and sum with the path weights. All zero pairs drop out of tag-based rejection. At $\rho=0,.10,.25,.50,.75,1$, protected false stops are respectively 5.00, 5.80, 6.93, 8.57, 9.91 and 10.98\%. At $\rho=.50$ the scalar history, adaptive and restricted duration rules also exceed 5\%, giving 6.06, 7.85 and 9.10\%. The released calculation checks the independent limit and simulated paired probabilities for six rules.
+\section{Computational complexity and numerical verification}\label{sec:compute}
+\subsection{Dimensions and implementation}
+Let $M=|\mathcal A|$, $F=|\mathcal F_1|$. At cap two, $M=\sum_{d=0}^{\lfloor(q-1)/2\rfloor}(q-2d)=\lfloor(q+1)^2/4\rfloor$. For fixed $c$, $M=O(q^c)$ and $F=O((q/p_1)^c)$ by the coordinate bounds. The composition program has $LM$ stop masses and one value variable, $LM+F+M$ inequalities apart from bounds, and at most $M$ further inequalities for a power floor. Dense storage for reverse transitions and population kernels is $O(L^2M^2+LM(F+M))$ numbers. Given tabulated univariate masses, building those products costs at most $O(c)$ operations per entry. These bounds describe assembly. They do not bound the number of simplex iterations. For scalar paths, direct enumeration adds $\sum_{j=1}^L\binom{q+j-1}{j}$ cumulative variables for weakly increasing histories. The six-look analysis uses column generation instead.
+
+At $q=15,L=3$ there are 64 states, 371 retained nulls, 192 stop masses and 815 extra scalar variables in the direct history fit. The population kernels alone take 668,160 bytes in double precision. Median assembly and solve times over three risk limits at $q=8,12,15$ were 13, 31, 42 ms for adaptive composition and 21, 69, 86 ms for scalar history in this run. At $q=15$, increasing $c$ from two to three in the common-objective experiment expands the subquota set from 64 to 147 states and the retained feasible set from 371 to 3,768. The dense population kernels then require about 13.8 MB. These timings are single-run measurements subject to caching and hardware. After constructing hazards in $O(L^2M^2)$ time, a preassigned composition test needs one contribution update per group and one table lookup per look at fixed cap. Aggregating raw labels still requires reading the inspected items.
+
+We used Python 3.10.20, NumPy 2.2.6 and SciPy 1.15.3 on Windows with one thread requested for BLAS and OpenMP. We ran HiGHS dual simplex with $10^{-9}$ primal and dual tolerances, a $2\times10^{-9}$ risk margin and scaled retries. The maximum accepted unscaled constraint residual is $1.2\times10^{-9}$. The protected fit allows $3\times10^{-9}$ numerical slack on its floors. We checked reconstructed hazards against the mass arrays and re-evaluated risks. These fits have numerical checks. Rational certificates apply separately to the specific policies identified in the article.
+
+\subsection{Error accounting}
+Under independent arrivals, a forward transition calculation on surviving states checks tag hazards, spending and fixed-count sequential tests. Exact summation checks the terminal fixed rule. We integrate advance and history rules by their projected first-stop probabilities and compare to direct path simulation. The largest absolute discrepancy across methods was 2.096 percentage points. For any single mean of pathwise rejection probabilities the two-sided 95\% Hoeffding radius is $\sqrt{\log(40)/(2\cdot4096)}=0.02122$. Apply this bound before rounding. For a paired difference in $[-1,1]$ the radius doubles. Normal Monte Carlo intervals use sample standard deviations divided by 64. None of these pointwise intervals covers model uncertainty, multiplicity or experimental repeatability. Table~\ref{tab:moregrid} uses probability calculations without simulation error.
+
+\section{Full-frame experiments}
+The extension in main Section VI uses 576 configurations and six methods per configuration. For each of two quotas, two caps, three group counts and four totals, write $d=0,\lfloor H/(2c)\rfloor,\lfloor H/c\rfloor$ in turn. Put $d$ full groups first, then $H-cd$ singletons and then zero groups. Draw 4,096 orders with NumPy seed vector $(813701,q,c,G,H,d)$. Each base order supplies independent tags, or a copy of the first tag within each consecutive triple including any partial final block. Break ties with random keys. Use either four items per group or $n_g=\max(1,h_g)$, where $h_g$ is its contribution. The latter is a constructed configuration linking sizes with labels. Both use identical tag draws. The frame rule sees sizes and inspected labels only.
+
+The tag-based scalar and adaptive rules maximize the minimum reward under weights $(1,.875,.8)$. Protected fits use equal weight on $q-4$ and $q-1$, uniform over all compositions at each total and subject to the scalar minimax power floor. The fixed-count comparator uses $\lceil0.9G\rceil$ groups. For cap three we generalize the hypergeometric kernel to four categories, including zero. The same bound $G-m+q-1$ on total positive groups applies since each contributes at least one. The fixed-count design knows $G$ and does not use the sizes. Shared blocks invalidate the reference randomization except for the conclusive frame rule. We report these rows as stress tests.
+
+All policies complete the panel unless they reject. A crossing at the scheduled look after all groups have arrived counts toward scheduled power. The stricter measure counts only paths with a positive number of unmeasured items. Expected labels integrate private coins and charge the full stopping batch. We average stratum means with equal weights and propagate Monte Carlo variances across independently seeded totals and compositions. The files \texttt{frame.csv} and \texttt{frame\_summary.csv} contain the cell results, standard errors and paired gains. At $G=20$, $q=15$, cap two and four items per group, the paired increase in scheduled detection for the combined rule over protected composition is 16.93 points with normal 95\% Monte Carlo interval [16.51, 17.35]. At cap three it is 19.48 points [19.03, 19.94]. The paired false-stop difference is identically zero. The capped observation bound holds pathwise, irrespective of any empirical standard error.
+
+The ToxCast replay uses the six-look policies, 512 shared tag orders per panel and seed 117301. It tests the same capacity condition at each look. The fixed-count comparator is confined to the simulation study. In the archive comparison the floor rule has mean feasible rejection 0.3434\% alone and in combination, while the deterministic check has zero false stops.
+\section{When the observed census is informative}
+A rule may count inspected zero groups or use the complete frame. Then the stopping time can depend on whether a particular zero group is still hidden. A coupling gives a bound without assuming independence of those two events.
+
+\begin{theorem}[Uninspected repairs]\label{th:repair}
+Fix an infeasible labeled panel. A repair changes labels in a set of groups, leaving the frame, all visible covariates and the sampling law unchanged, so that a feasible list exists. Let $\nu$ be any distribution on such repairs chosen before tag assignment. At an early rejection time $\tau$ let $W_\tau$ be the $\nu$-mass of repairs whose changed groups are still entirely unobserved. Any rule with false-stop probability at most $\alpha$ on every feasible assignment satisfies
+\begin{equation}
+ \E[{\bf1}_{\{\text{early rejection}\}} W_\tau]\le\alpha .
+\end{equation}
+The product is zero if there is no early rejection.
+\end{theorem}
+\begin{IEEEproof}
+For each repair couple tags and all random bits on the two panels. If no changed group has been inspected by an original early rejection, the observed histories are identical up to that decision. This event forces a false stop on the repaired panel and has probability at most $\alpha$. Integrate over repairs.
+\end{IEEEproof}
+Suppose any $m$ of $Z$ specified zero groups could repair the panel. For uniform choice, $W_\tau={U_\tau\choose m}/{Z\choose m}$ where $U_\tau$ counts these groups still unseen. For a rule using only positive contributions, conditioning on rejection time $t$ replaces the weight by $(1-t)^m$. Thus for one missing group and a final early look at 75\%, power is bounded by $4\alpha$. Replacing the weight by its unconditional mean for a census-aware rule would be invalid.
+
+For such a rule, preassign all tags and let $U$ count the specified groups unseen at the last early look $t_*$. Then $U\sim\mathrm{Bin}(Z,1-t_*)$ and $U\le U_\tau$ on rejection. With $p_u=\Pr(U=u)$ and $w_u={u\choose m}/{Z\choose m}$ a valid upper bound on power is
+\begin{equation}
+ \max_{0\le x_u\le p_u}\sum_u x_u
+ \quad\text{subject to}\quad \sum_u w_u x_u\le\alpha .
+\end{equation}
+Take $x_u$ to be the joint mass of rejection and $U=u$ to see feasibility. Filling smallest weights first solves the relaxation by exchange. For $Z=100$, $m=1$ and $t_*=0.75$, the bound is 25.46\%. It need not be attainable for an incomplete family of repairs.
+
+\subsection{Sharpness and the choice of repairs}
+We now let a policy know the full frame and see labels in every inspected group. Fix one infeasible reference assignment before sampling. Let $J$ be the set of groups uninspected by the last early look with mass $\pi_J$. Let $\mathcal D$ contain the sets of groups where a feasible assignment differs from that reference. Only inclusion-minimal sets are needed.
+
+\begin{theorem}[Pointwise census envelope]\label{th:census}
+The largest power at this reference under uniform risk on all feasible assignments is
+\begin{equation}
+ \max_{0\le z_J\le\pi_J}\sum_J z_J
+ \quad\text{subject to}\quad
+ \sum_{J\supseteq D}z_J\le\alpha\quad(D\in\mathcal D).
+\end{equation}
+\end{theorem}
+\begin{IEEEproof}
+Set $z_J$ equal to the joint probability of early rejection and terminal unseen set $J$ under the reference. If $D\subseteq J$, the observations on the corresponding repaired panel agree up to every possible rejection time. Coupling yields each constraint. Conversely, at the deadline compare the observed labels to the fixed reference. If all agree, reject with probability $z_J/\pi_J$ for positive-mass $J$. Under a feasible assignment the reference can agree only when every changed group is uninspected. The constraints therefore certify this rule, and its power at the reference equals the objective.
+\end{IEEEproof}
+
+If every $m$-subset of $Z$ groups is a repair and every feasible change touches at least $m$ of those groups, the preceding one-dimensional bound is sharp. Apply its optimized coin $x_u/p_u$ only on reference agreement. For any $m$-subset, the chance of remaining unseen conditional on $U=u$ is exactly $w_u$ by exchangeability. Larger changes cannot increase this risk. In particular, at $H=q-1$ with enough places, take all groups whose capped positive count can increase. Changing any one of them suitably repairs the panel, and some such change is necessary. Thus the bound is exact for $m=1$ and this complete set.
+
+The completeness qualification matters. With two negative singleton groups, $k=q=1$, $p=0.75$ and $\alpha=0.05$, using just one possible repair gives an upper bound of 0.80. Including both gives attainable power $0.75^2+2\alpha=0.6625$. We verified 2,307 repair constraints by explicit subset enumeration for up to seven groups. The attaining test targets a prespecified reference. Choosing the reference after learning the hidden labels would invalidate the guarantee. A pointwise envelope need not be attained simultaneously at all alternatives.
+
+\subsection{Crossing partitions}
+If a second cluster cap also applies, rejection using the first partition alone remains valid by the witness argument. A stronger valid rejection check asks whether \emph{every} subset of observed positives obeying both caps lies in the current lower set when counted by scaffold. The observed part of any feasible witness is one such subset. Thus rejection forces the witness to cross its composition boundary under the same tags. Acceptance instead needs an actual complete list. For additive hit maximization it can be checked by sending $k$ units through a bipartite network with group caps at each side and one unit arc per compound, cost $-1$ for a positive, zero otherwise \cite{flow}. We make no empirical power claim for this stronger subset check.
+\section{Transfer study on measured outcomes}
+\subsection{Design and separation from discovery}
+Earlier inspection of 640 PCBA panels and 240 kinase splits motivated rule C. Those data are discovery evidence. We recorded an analysis plan and SHA-256 digest locally before retrieving two new archives for this revision. It specified C versus the original rule as primary, the maximin search criterion as secondary, and the primary stratum as $10\le H\le14$. The lock is internal and unaudited. It covers the deterministic study, not the later randomized or measurement-error analyses. Neither source constitutes prospective laboratory validation or a public preregistration.
+
+We used the DeepChem distributions of MoleculeNet Tox21 and ToxCast \cite{wu,deep,tox21,toxcast,file1,file2}. Positive means an observed assay response in the supplied file. These responses span different endpoints and do not measure a common therapeutic effect. We parsed compounds in RDKit \cite{rdkit}, dropped invalid entries, kept the first canonical isomeric structure per source, and grouped by non-isomeric Murcko scaffold. Empty scaffolds received a per-structure identifier. Each assay contributed a seeded permutation of 1,000 structures with observed labels, divided into five disjoint panels of 200. Assays with fewer observations were excluded regardless of prevalence.
+
+Tox21 contributed 12 endpoints and 60 panels after eight unusable entries among 7,831 rows. Of 617 ToxCast columns we excluded 100 beginning with TOX21 and 193 with insufficient observations. There were 18 unusable entries among 8,597 rows. The remaining 324 endpoints contributed 1,620 panels. The two sources shared 2,267 of the sampled structures, out of 6,124 and 3,520 distinct sampled structures respectively. We present results separately. The 1,680 panels had 123--163 groups and all met the size requirement in every reported design.
+
+\subsection{Estimands and uncertainty}
+For each panel, we integrated the two-look rejection probability exactly by (\ref{eq:mass}). Power averages this probability on infeasible panels. The false-stop rate averages it on feasible panels. We estimated paired differences by resampling whole endpoints with replacement 5,000 times, keeping all five panels and all policies together, recomputing each conditional mean \cite{bootstrap}. We report percentile intervals without multiplicity adjustment. An empty stratum is omitted in that resample. Repeated orders contribute no new biological replicates. The ToxCast sensitivity analysis instead resamples prefixes before the first underscore. These prefixes are imperfect proxies for related endpoints.
+
+\begin{table*}[t]
+\centering
+\caption{Exact early rejection in percent by panel stratum. Feasible rows give false stops. Near-quota and cap-only rows are subsets of infeasible panels. The coin gives 5\% in every cell. The single look is at 75\%.}\label{tab:transfer}
+\begin{tabular}{llrrrrrrr}\toprule
+Source & Stratum & Panels & Endpoints & Single look & Original & Later & C & M\\\midrule
+\tableinput transfer.tex
+\bottomrule\end{tabular}
+\end{table*}
+
+
+\subsection{The difficult panels}
+At $H=10$--14, C improved on the original by 13.11 percentage points on Tox21 (95\% interval 9.58--16.65) and 10.57 points on ToxCast (9.63--11.58). The Tox21 estimate involves only six endpoints. One of 5,000 resamples contained no such panels. Resampling ToxCast by prefix gave 8.43--11.89 points, with only five contributing prefixes. The near-quota gain over the later scalar rule was smaller, 6.22 and 5.47 points respectively. Table~\ref{tab:transfer} shows why performance should be reported by difficulty. On ToxCast, M detected 81.77\% of infeasible panels overall but only 23.74\% near the quota.
+
+At the original quota, 772 of 795 ToxCast failures resulted from too few raw positives. In 23 panels from 19 endpoints at least 15 raw positives were present but the cap prevented success. Rule M detected 10.05\% of these cases. All 36 Tox21 failures were raw shortages. With C, average false stops rose from 0.150\% to 0.571\% on feasible Tox21 panels and from 0.064\% to 0.265\% on ToxCast. For M the corresponding means were 0.734\% and 0.345\%. The larger rejection set therefore has a measurable cost even when its worst case is unchanged.
+\subsection{Comparators and computational checks}
+In the original replay all comparators accept as soon as an inspected list witnesses feasibility at a scheduled look. The scalar controls use $(2,5)$, $(1,6)$ or just six at three quarters. A denser scalar rule uses independent tags with cumulative fractions $0.4,0.5,\ldots,0.9$. We choose the largest current cutoff consistent with cumulative risk at most $0.05\ell/L$ at look $\ell$ of $L$ for every minimally feasible composition. Its cutoffs are $(-1,1,3,4,6,8)$, yielding five active rejection looks and maximum risk 3.517\%.
+
+The fixed-count controls use the hypergeometric and confidence-sequence calculations in Section~\ref{sec:calibration}, here with the four original checkpoints, quota 15 and 5\% risk.
+
+\emph{Paired replay.} For comparisons involving costs or other schedules we simulated 256 paired schedules per panel, for 430,080 panel schedules. A shared uniform permutation with independent multinomial batch counts realizes independent tags with randomized tie breaks. Fixed-count methods read the same permutation. We charged every item in the terminal batch. We checked 605 exact panel probabilities against a separate enumeration, compared the confidence-set decisions with exhaustive likelihood search for 609 count states under both priors, and independently verified hypergeometric paths at three census sizes. Exact and simulated overall rejection means differed by less than 0.4 percentage points for each two-look rule in each source.
+
+\begin{table}[t]
+\caption{Matched ToxCast replay. Detection and false stops in percent. Near denotes the 154 panels with $H=10$--14. Labels are per panel. Small differences from the main transfer table are simulation error.}\label{tab:controls}
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Method & Overall & Near & False & Labels\\\midrule
+\tableinput controls.tex
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Where simpler rules succeed}
+The denser scalar schedule had slightly higher overall detection and used slightly fewer labels than M on ToxCast (Table~\ref{tab:controls}). Its last opportunity to reject was at 90\%, versus 75\% for M. On the near-quota subset M detected 23.57\% in simulation, compared with 15.62\% for the dense schedule and 12.10\% for exact fixed-count testing. The confidence sequences were conservative and strongly prior-sensitive. These comparisons use the same nominal limit but different realized risks. They do not establish general superiority at equal average false-stop probability.
+
+\begin{table}[t]
+\caption{Scalar design sensitivity on ToxCast. Each row uses exact cumulative calibration and simulated panel replay. Last two columns are percentages.}\label{tab:sensitivity}
+\centering\small
+\begin{tabular}{@{}lcrrr@{}}\toprule
+$(k,q,c)$ & Cutoffs & Infeasible & Power & False\\\midrule
+\tableinput sensitivity.tex
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:sensitivity} varies list size, quota and cap. The additional designs test the general calibration algorithm. These rows concern scalar calibration only. Changing $k$ alone would affect fill feasibility and acceptance time but leave the scarcity boundary unchanged at fixed $q,c$.
+
+\subsection{Named kinase panels}
+An exploratory check drew five overlapping 200-item panels per target from an existing multi-source archive. We restricted to uncensored IC$_{50}$ records with a single stored scaffold per connectivity key, using median log potency per key. There were 544 eligible TNK2 keys, 3,385 SRC, 2,359 ABL1 and 2,456 LCK. At $\mathrm{pIC}_{50}\ge8$, selectable positives ranged from 10--15 for TNK2, 24--36 for SRC, 65--74 for ABL1 and 27--38 for LCK. Four TNK2 panels had enough raw positives but failed under the cap. Their mean detection was 7.01\% for the original, 15.00\% for C and 16.79\% for M. Shared compounds and heterogeneous assay conditions preclude treating these four panels as independent validation.
+\section{Isolating the value of composition}
+The historical controls entangle timing, risk and cost. A scalar schedule ending at 95\% detected 44.89\% of near-quota ToxCast failures with 135.4 labels per panel. M ended at 75\% and detected 23.57\% with 126.5 labels in the original replay. Those rates cannot isolate a composition effect. We therefore gave both information classes the same two opportunities at 50\% and 75\%, with full measurement otherwise. In all subsequent cost-matched comparisons, we disable early acceptance for both arms to isolate savings from abandonment. Costs are consequently higher than in the original replay.
+
+\subsection{Expected labels and equal average risk}
+For type $i$ let $A_i$ be the total number of items in groups of that type, including negatives, and let $A_0$ be the item count in zero groups. Conditional on $X_j=x$, inspected groups of each positive type form uniform subsets. The expected number of unmeasured items is
+\begin{equation}
+ U_j(x)=(1-p_j)A_0+\sum_{i:n_i>0}A_i(1-x_i/n_i).
+\end{equation}
+Given counts, a first rejection based on the type history conveys no additional information about identities or zero groups. Thus expected savings are $\sum_{j,x}K_{nj}(x)b_j(x)U_j(x)$. For the scalar policy average the path decisions conditional on $x$ by binomial thinning. We checked the cost formula by enumerating all 1,024 quarter assignments of a five-group example.
+
+For each class maximize mean power on the 154 near-quota ToxCast panels. Impose the 5\% risk limit for every feasible population, fix the mean false-stop rate on the 825 feasible panels at 0.345\% (M's rounded rate), and fix mean labels across all 1,620 panels. The archived labels determine the coefficients of these linear constraints. These are in-sample numerical optima for a known case mix. The resulting rules see only observations available at the respective look.
+
+\begin{table}[t]
+\centering\small
+\caption{Matched two-look ToxCast comparison. S and Cmp denote scalar history and composition. Excess is relative to the 5\% coin. The final column is the composition advantage in points.}\label{tab:matched}
+\begin{tabular}{@{}rrrrrr@{}}\toprule
+Labels & S (\%) & Cmp (\%) & S excess & Cmp excess & Gap\\\midrule
+\tableinput equal.tex
+\bottomrule\end{tabular}
+\end{table}
+
+Table~\ref{tab:matched} shows a 7.09--7.39 point separation. Replacing both equalities with upper limits of 185 labels and 0.345\% risk gives 25.39\% scalar and 32.61\% composition power. This sensitivity check permits an optimizer to leave budget unused. The scalar rule then uses 185 labels and incurs 0.248\% mean false stops, versus 178.52 labels and 0.345\% for composition.
+
+\subsection{Allowing late inspection}
+We fitted both information classes on 18 distinct grids, including every earlier scalar schedule, each earlier randomized deadline with its half-panel checkpoint when applicable, and two expanded schedules. Skipping a look is allowed. We charge by item, with no extra charge for adding a checkpoint. All comparisons here disable early acceptance. The schedule menu is finite. We do not optimize over arbitrary real-valued times.
+
+For scalar histories the cumulative conditional stop probability on a path must be at least its parent's probability. Every such array is a mixture of deterministic trees by thresholding at one shared uniform number. We add trees by linear programming column generation. Given reduced rewards, forcing a stop forces all descendant cumulative indicators to one. A backward pass thus adds each child's negative adjusted reward to its parent, retaining positive choices separately. A forward pass recovers the maximizing tree. We project first-stop increments onto the composition states by multinomial thinning for integration. The decision itself uses only the scalar path. We stopped at numerical reduced improvement at most $3\times10^{-8}$ and checked all finite null rows.
+
+At fixed average risk we trace detection versus exact expected labels by optimizing supporting lines. Each segment between fitted points is attainable by advance mixing. We subdivide until the largest computed vertical gap from the chord is below 0.045 percentage points. We also solve directly at 180, 185 and 190 labels wherever feasible. Figure~\ref{fig:frontiers} includes the upper hull allowing a choice among individually calibrated schedules before inspection. The descending part at high costs reflects equality constraints. With a cost ceiling take the running maximum. Section~\ref{sec:schedules} shows every schedule separately.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.96\textwidth]{frontiers.pdf}
+\caption{Numerical ToxCast detection at $H=10$--14 for exactly matched label use and 0.345\% average feasible risk with a 5\% uniform limit. Left, looks at 50, 60, 75, 85, 90 and 95\%. Right, upper envelope allowing advance mixtures of the 18 calibrated grids. Cost is averaged over all panels.}\label{fig:frontiers}
+\end{figure*}
+
+At 185 labels, extending the original two looks to 50, 75, 85 and 95\% yielded 69.85\% scalar and 72.72\% composition detection. With the six looks in Fig.~\ref{fig:frontiers} these rates were 70.50\% and 72.72\%, a 2.22-point gap versus 7.25 points at two looks. On the mixed envelope the gap was approximately 10.49 points at 165 labels and 2.21 at 190. Both information classes benefit substantially from the later schedule. Composition retains a smaller advantage when both can inspect late.
+
+\subsection{Transfer and the cost of matching}
+In each of seven folds, we excluded one endpoint prefix before fitting. A 185-label equality had been infeasible in the original training split without ATG, so we used 190 labels and 0.345\% average feasible risk on the training portion throughout. Each panel was evaluated once out of fold. Only five prefixes contributed near-quota panels. Pooled six-look detection increased from 70.192\% to 72.205\% (2.013 points before rounding to 2.01). The direction reversed for one prefix. Prefixes can share compounds and are imperfect proxies for endpoint families.
+
+\begin{table}[t]
+\centering\small
+\caption{Pooled out-of-fold results. Risk is mean feasible rejection, and power is near-quota detection. Adjusted rows reuse the evaluation distribution for matching.}\label{tab:balanced}
+\begin{tabular}{@{}rllrrr@{}}\toprule
+Looks & Analysis & Policy & Labels & Risk (\%) & Power (\%)\\\midrule
+\tableinput balanced.tex
+\bottomrule\end{tabular}
+\end{table}
+
+We also standardized the held-out means after evaluation. Mix each frozen class with two common controls, completion without rejection and a 5\% first-look coin restricted to subquota states. Maximize the smaller retained fraction of the two frozen rules subject to identical pooled expected cost and mean feasible risk, without using near-quota power in the objective. This preserves uniform risk by convexity. The six-look mixtures retained 98.18\% and 98.40\% of the scalar and composition rules. At 178.82 labels and 0.329\% risk both, the adjusted gap was 2.04 points. The two-look adjustment retained only 75.69\% of the scalar rule and all of the composition rule, inflating the contrast. These are sensitivity calculations. They cannot establish prospective cost matching.
+
+\subsection{Planned external archive evaluation}
+The archived plan fixes the external evaluation and both six-look policies from the 185-label comparison \cite{plan}. We checked both files against the public commit. Its locator and timestamp are withheld for anonymous review. This metadata alone cannot verify the first public posting or first access to outcomes. We used the DeepChem MUV, ClinTox and SIDER distributions \cite{deep,wu,muv}. These are retrospective public benchmarks. The plan covers these three sources only. Prior exploration of other PubChem-derived benchmarks means that independence of all source records is uncertain.
+
+MUV contains 17 bioassay tasks. Its design seeks to reduce analogue bias through dispersion in descriptor space \cite{muv}. Scaffold multiplicity is a separate property. Of the 18 near-quota panels below, 11 had only singleton positive groups and seven had exactly one group contributing two. We excluded 228 of 93,087 distinct canonical structures matching either ToxCast or Tox21, retained observed labels per endpoint, and formed disjoint 5,000-item panels within each endpoint by seeded permutation. The larger panel size reflects sparse labels. The same predefined grouping, quota, cap, policies and look times apply. We integrated the decision probabilities without refitting. We resampled whole endpoints 10,000 times for an exploratory percentile interval.
+
+Of 34 panels, 18 from 14 endpoints were near quota. Detection was 79.94\% for scalar history and 82.80\% for composition. The paired difference was 2.86 points (95\% interval 1.17 to 4.97). Expected label use was 4,764.15 versus 4,760.31. Only one panel was feasible. Its two false-stop probabilities were 3.49\% and 5.00\%. There were no cap-only failures. Including the overlapping structures gave a 2.24-point difference on 20 near-quota panels with an interval of $-0.05$ to 4.17 points. Removing rows also changes how panels form. Evidence for a positive transfer difference is sensitive to this choice.
+
+In the secondary analyses, removing 510 overlapping ClinTox and 519 SIDER structures left four and 108 complete panels respectively, using 200 items per panel. Each source had just one near-quota panel. Differences of 4.53 and 2.10 points are descriptive only. These endpoints concern clinical trial toxicity and reported adverse reactions, respectively. They cannot validate a common biological activity. None of the three planned archives supplied a cap-only failure.
+
+\subsection{Transfer to intact assays with clustered positives}
+The planned archives contain no cap-only failures. We therefore ran a separate, post hoc analysis on the local ChEMBL kinase extract. We kept the original assay, document and target identifiers together. Each eligible assay supplied one variable-size panel. We neither permuted compounds between assays nor sorted by scaffold. We restricted the analysis to exact IC$_{50}$ records in nM with confidence score 9, standard flag one, potential duplicate flag zero and a finite recorded pChEMBL value. Within assay we used the median per canonical isomeric structure. Grouping followed the ToxCast convention. We removed exact ToxCast and Tox21 matches and required at least 20 distinct structures. Of 3,063 candidate panels, 1,721 lacked 20 capped slots. The 1,342 eligible panels came from 892 documents and 183 targets. Sizes varied, averaging 89.16 compounds.
+
+We applied the frozen six-look rules without refitting at thresholds 7, 8 and 9. We describe threshold 8 in detail and show the others as sensitivity analyses. Cluster intervals use 10,000 paired resamples of contributing documents, weighting panels equally within the pooled estimate. Targets can recur across documents. These exploratory intervals do not account for every dependence or for selecting the analysis after the original study.
+
+\begin{table}[t]
+\centering\small
+\caption{Frozen six-look detection on intact assays. Gaps and exploratory document intervals are in percentage points. High concentration means a single scaffold contains at least one quarter of all raw positives. Rows overlap.}\label{tab:natural}
+\begin{tabular}{@{}lrrr r@{}}\toprule
+Stratum & $n$ & S (\%) & Cmp (\%) & Gap [95\% interval]\\\midrule
+\multicolumn{5}{@{}l}{Near quota at threshold 8}\\
+All &148&66.88&44.03& $-22.85$ [$-28.71,-17.35$]\\
+High &90&69.69&40.97& $-28.73$ [$-36.67,-20.95$]\\
+Lower &58&62.53&48.78& $-13.74$ [$-21.32,-7.17$]\\
+Cap only &74&56.39&31.56& $-24.84$ [$-32.73,-17.15$]\\
+\midrule
+\multicolumn{5}{@{}l}{All cap-only failures by threshold}\\
+7 &121&59.51&33.49& $-26.02$ [$-32.47,-19.79$]\\
+8 &95&66.03&39.08& $-26.95$ [$-34.49,-19.84$]\\
+9 &43&65.60&32.79& $-32.82$ [$-43.76,-22.09$]\\
+\bottomrule\end{tabular}
+\end{table}
+
+At threshold 8, 847 panels had too few raw positives, 95 failed only under the cap, and 400 were feasible. The 95 failures spanned 85 documents and 51 targets. In 89 of them at least a quarter of positives shared one scaffold. On these 95 panels composition detected 26.95 points fewer failures than scalar history (Table~\ref{tab:natural}). Resampling targets gave an interval of $-34.59$ to $-19.61$ points. Retaining training overlaps gave $-26.84$ points on 96 failures. The concentration contrast also persists after giving each total $H=10,\ldots,14$ equal weight within each concentration stratum. The gaps were $-27.85$ and $-12.93$ points for high and lower concentration respectively. Only three of 148 near-quota assays contained exclusively singleton positive groups.
+
+Mean feasible false stops were 0.525\% scalar and 0.991\% composition. Mean savings across all eligible panels were 13.867 and 13.871 labels, respectively. On cap-only failures the savings were 4.88 and 3.62 labels. Neither transferred risk nor cost was constrained to match. The reversal occurs on recorded assay groupings, subject to the archive's coverage, filtering and assay heterogeneity. These data can share records with earlier kinase analyses and are not an independent replication.
+
+Here the protected procedure is the separate six-look refit with the 64 composition floors described in main Section V. It was fitted on ToxCast after inspecting the kinase reversal. The checked shortfall is below $10^{-10}$ in probability. The original two policies remain unchanged.
+
+
+\subsection{Uncertainty and dependence}
+We bootstrap paired differences by resampling contributing clusters with replacement 10,000 times (seed 340027), retaining all panels of each selected cluster and recomputing the ratio of pooled sums to pooled counts. We report the 2.5th and 97.5th percentiles. On kinase near-quota failures the unrestricted gap is $-22.85$ points with document interval $[-28.71,-17.35]$ and target interval $[-29.74,-16.05]$. The floor gain has target interval [0.25, 0.73]. For cap-only failures the unrestricted gap is $-26.95$ points with document interval $[-34.49,-19.84]$. The two clustering schemes capture different dependence and neither accounts for both simultaneously. The six-look out-of-fold ToxCast gain is 2.013 points with prefix interval [0.48, 2.92]. Only five prefixes contribute. These are exploratory, conditional on the fitted rules. Refitting, endpoint selection, threshold choice and shared molecules are additional sources of uncertainty.
+
+
+\subsection{What would the reversal mean for a screening decision?}
+The near-quota and cap-only strata overlap. To count each assay once, take all 1,342 eligible kinase panels at threshold 8, including the 400 feasible panels. For panel $i$, let $\Delta_i$ be the difference in early rejection probabilities from scalar history. Assign value one to correctly abandoning an infeasible panel early and loss $\lambda$ to abandoning a feasible panel. The net change per 1,000 panels is
+\begin{equation}
+ D(\lambda)=\frac{1000}{1342}\sum_i \Delta_i
+ [\mathbf1\{H_i<15\}-\lambda\mathbf1\{H_i\ge15\}].
+\end{equation}
+The intervals resample all 892 documents or all 183 targets as paired clusters. This calculation assigns equal value to all early stops of the same kind. The separate resource analysis accounts for when measurements are purchased.
+
+\begin{table}[t]
+\centering\small
+\caption{Kinase replay per 1,000 eligible panels relative to scalar history. Parentheses give paired 95\% document bootstrap intervals. A positive change in false stops is harmful.}\label{tab:net}
+\begin{tabular}{@{}lrr@{}}\toprule
+Change & Free composition & With floor\\\midrule
+Correct stops & $-39.05$ & $0.51$\\
+& $(-49.07,-29.69)$ & $(0.26,0.82)$\\
+False stops & $1.39$ & $0.84$\\
+& $(0.99,1.84)$ & $(0.57,1.15)$\\
+$D(1)$ & $-40.44$ & $-0.32$\\
+& $(-50.46,-31.06)$ & $(-0.73,0.09)$\\
+\bottomrule\end{tabular}
+\end{table}
+
+The unrestricted fit loses correct early stops and adds false ones on this archive (Table~\ref{tab:net}). The floor gains 0.689 correct stops and adds 1.121 false stops across the 1,342 panels in expectation. Its estimated break-even loss ratio is $0.6893/1.1211=0.615$. At equal losses, the interval includes zero under either document or target resampling, with target interval $[-0.70,0.06]$ per thousand. At $\lambda=0.1$, the floor gains 0.43 units per thousand [0.18, 0.74] under document resampling. The two loss ratios are illustrative. A team assigning a high loss to erroneous abandonment has little evidence here for replacing scalar history. The break-even ratio depends on the deployment mix and on this post hoc fit.
+
+
+\subsection{Sensitivity to constructed kinase panels}
+To stress the cap we used an existing kinase archive. We retained uncensored IC$_{50}$ records with a stored scaffold, assigned the median log potency per target and connectivity key, and excluded keys with multiple scaffolds. We included all targets with at least 1,000 eligible keys and the four previously examined targets. Within each of 89 targets we shuffled keys and kept up to ten full panels of 200. One partition follows this shuffle. A second orders the same keys by a random permutation of scaffold blocks, splitting at panel boundaries. Neither ordering uses potency. We applied thresholds 7, 8 and 9 on the $\mathrm{pIC}_{50}$ scale to the same panels, without refitting the two ToxCast policies at 185 labels.
+
+\begin{table}[t]
+\centering\small
+\caption{Each row partitions 766 kinase panels into size failure, raw shortage, cap-only failure and feasible (F). T counts targets with cap-only failures. Last two columns give detection in percent on cap-only failures. The coin gives 5\% when defined.}\label{tab:kinase}
+\begin{tabular}{@{}lrrrrrrrr@{}}\toprule
+Order & Cut & Size & Raw & Cap & T & F & S & Cmp\\\midrule
+\tableinput blocked.tex
+\bottomrule\end{tabular}
+\end{table}
+
+At threshold 8, blocking yielded 49 cap-only failures across 31 targets. Composition detected 27.53\% and scalar history 24.46\%, respectively 22.53 and 19.46 points above the coin. Equal weighting of contributing targets gave 28.34\% and 24.75\%. Mean false stops among feasible panels were 0.249\% and 0.329\%. At threshold 7 the ordering reversed on only two blocked cases. The partitions change which cases fail. Comparing percentages between partitions does not estimate a treatment effect. Repeated thresholds, shared keys and differing assay conditions limit generalization.
+
+\section{Additional validation without refitting}\label{sec:additional}
+We applied the same three six-look rules to four additional binary endpoints from Therapeutics Data Commons \cite{tdctox,tdcadme}. Positive denotes the supplied label one. Nonisomeric structure keys separate the four test sets from one another and from the screened development records. Related chemistry and source studies can persist. Both CYP endpoints come from Veith. This is retrospective validation under a local analysis plan.
+
+\subsection{Separation and panel construction}
+We use RDKit 2026.09.1 canonical SMILES without stereochemistry as comparison keys. Remove invalid records, collapse agreeing duplicates within endpoint and drop conflicting keys. Exclude matches to the union of ToxCast, Tox21, MUV, ClinTox, SIDER and the kinase extract (354,952 distinct prior keys). Allocate remaining shared keys once by the SHA-256 integer of the key modulo the number of eligible endpoints in the archived source order. We retain 4,477, 9,595, 4,946 and 4,328 structures in that order. This removes direct overlap under the chosen key. Salts, analogues and independently coded forms may remain related. These public datasets may have been used previously for other questions. The additional local plan was written before scoring these four endpoints with the three policies. It has no independently verified timestamp.
+
+Group by nonisomeric Murcko scaffold, treating empty frameworks as separate groups by key. Within each endpoint permute the sorted retained keys with seed 558901, take consecutive full panels and discard incomplete tails. Recompute contributions within each panel. For each width and endpoint, integrate stop probabilities and expected measurements from the same three frozen rules. Exclude panels with fewer than 20 capped slots from the outcome comparison. The alternative partitions permute reconstructed records in group-count order with seeds 558902 through 559901. Results condition on the observed labels. A partition with no cases in a stratum contributes to the empty count and is omitted from that stratum's quantiles.
+
+\subsection{Frozen-policy results}
+\begin{table}[t]
+\centering\small
+\caption{Disjoint panels of 50 compounds. Counts of panels, near-quota failures and feasible panels. Last three columns give mean false stops (\%) for scalar, unrestricted composition and composition with the floor.}\label{tab:transfer2}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Endpoint & All & Near & Feasible & Scalar & Free & Floor\\\midrule
+Ames &89&0&89&0.263&0.169&0.151\\
+hERG Karim &191&0&191&0.282&0.508&0.061\\
+CYP2D6 &98&46&3&0.294&0.496&0.357\\
+CYP3A4 &86&3&83&0.341&0.550&0.303\\
+\bottomrule\end{tabular}
+\end{table}
+
+Only 49 of 464 panels reached the primary failure stratum ($10\le H\le14$), with no cap-only failures (Table~\ref{tab:transfer2}). On CYP2D6, scalar, unrestricted and floor detection were 87.21, 89.33 and 89.39\%. On CYP3A4 they were 24.29, 30.35 and 30.63\%. The floor gains were 2.18 and 6.34 points. Across 1,000 alternative partitions the central 95\% ranges were [2.06, 4.59] and [0.68, 9.62] points, conditional on nonempty strata. The latter stratum was empty 36 times. These ranges measure sensitivity to grouping the same records into panels. There is little evidence on near-quota transfer outside CYP2D6 at this width. Table~\ref{tab:width} varies panel width and the final analysis excludes previously seen scaffolds.
+
+\begin{table}[t]
+\centering\small
+\caption{Panel width sensitivity. At width 30, near-quota counts and floor minus scalar gains in points with central 95\% repartition ranges. Last column gives mean measurements under the floor in the primary 50-item design.}\label{tab:width}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Endpoint & Near & Gain & Range & Labels at 50\\\midrule
+Ames & 8 & 3.50 & [1.46, 5.92] & 49.96\\
+hERG Karim &105&5.72&[5.11, 6.42]&49.99\\
+CYP2D6 &10&1.36&[0.00, 3.82]&47.28\\
+CYP3A4 &93&4.64&[4.11, 5.71]&49.95\\
+\bottomrule\end{tabular}
+\end{table}
+
+Width 30 yields three cap-only failures on Ames with a mean gain of 0.83 points. Width 100 leaves just two near-quota failures, both on CYP2D6. Excluding scaffolds seen in either ToxCast or Tox21 leaves 36 near-quota panels at width 50 on CYP2D6, with a gain of 4.75 points [2.18, 4.90], and none on the other three endpoints in that partition. The stratum changes with panel width and group exclusion. These contrasts do not estimate an intervention on a fixed population.
+
+\section{Screening decisions and cost}\label{sec:billing}
+\subsection{A retrospective purchasing decision}
+Suppose a team has 200 compounds and wants 20, including 15 assay positives and at most two compounds per scaffold. The reference is to measure everyone in one order. Before purchase, fix the outcome definition, assign each Murcko group an independent uniform tag from 1 to 20 and keep empty frameworks separate by structure. The six-look floor policy inspects through tags 10, 12, 15, 17, 18 and 19. It tests for infeasibility after each complete batch and otherwise measures through 20. Incomplete batches require resolution before applying the rule. The example uses archived responses as if purchased in this order.
+
+For panel zero of ToxCast \texttt{ATG\_AP\_1\_CIS\_dn}, 134 groups contained just two positives on distinct scaffolds. These final counts are hidden from the rule. In 512 random schedules the probabilities of reaching the first four batches averaged 1, 1, 0.861 and 0.444. No schedule needed a fifth. Mean demand was 154.63 measurements and 3.96 plates at 80 usable wells. This easy failure is atypical. We base the economic comparison on all 1,620 panels.
+
+\subsection{When fewer labels cost more}
+A plate is opened for each started block of 80 test wells in a batch, reserving 16 of 96 for controls or unused capacity. No unused wells carry over. Let $P$ be plate demand and $L_m$ the number of measurements. We price plastic at the UT Southwestern HTS core listing for item 3603 \cite{utsw}. With unknown incremental expense $u$ per measured item, expected direct cost in US dollars is
+\begin{equation}
+ 11.12\,\E P+u\,\E L_m .
+\end{equation}
+This scenario excludes fixed labor, repeats and setup. Against a census of three plates, the break-even $u$ is $11.12(\E P-3)/(200-\E L_m)$ for positive expected label savings.
+
+We also merge orders, retaining original tags. At each delivery, replay all newly available scheduled prefixes in order and honor the first virtual stop even if the larger batch contains later information. This preserves the original rejection event pathwise and delays payment savings. Overriding a virtual decision after inspecting later data defines a different policy. No early acceptance is used.
+
+\begin{table}[t]
+\centering\small
+\caption{ToxCast floor policy. Orders before census, expected labels and plates, expected plastic expense and break-even variable expense in dollars. Brackets give 95\% endpoint bootstrap intervals for the threshold.}\label{tab:bill}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Orders & Labels & Plates & Plastic & Break-even\\\midrule
+None & 200.00 & 3.000 & 33.36 & ---\\
+Six & 185.00 & 6.515 & 72.44 & 2.60 [2.17, 3.17]\\
+75, 95\% & 189.84 & 3.823 & 42.52 & 0.90 [0.72, 1.13]\\
+95\% & 195.27 & 3.486 & 38.77 & 1.14 [0.92, 1.41]\\
+\bottomrule\end{tabular}
+\end{table}
+
+At $u=\$1$, the estimated net saving against a census is $-\$24.08$ per panel for six orders (95\% endpoint bootstrap interval $[-27.96,-20.12]$ dollars). The merged schedule saves \$1.00 $[-1.11,3.20]$. Its paired advantage over six orders is \$25.08 $[23.25,26.85]$. A favorable comparison with six orders therefore gives little assurance of beating completion. At $u=\$3$, merging saves \$21.32 $[16.40,26.39]$ against completion. These intervals use 10,000 paired draws of the 324 endpoints, preserving all five panels and every policy within an endpoint. The two unit costs illustrate sensitivity and were not measured. See Table~\ref{tab:bill} and Fig.~\ref{fig:comp}C.
+
+\subsection{Replaying orders}
+For each ToxCast panel we generate 512 schedules (seed 117301) and reuse them across methods. Let $m_j$ count measurements through tag checkpoint $j$, $m_0=0$, and $r_j$ be the probability of surviving through $j$ conditional on the full order, $r_0=1$. For successive delivery indices $i<j$ the expected plate charge in units of plates is
+\begin{equation}
+ r_i\left\lceil(m_j-m_i)/B\right\rceil .
+\end{equation}
+Use $B=80$ with the 96-well plastic price \cite{utsw}. Replacing the ceiling by $m_j-m_i$ gives label demand. The six-look floor has Monte Carlo standard errors 0.016 labels and 0.00066 plates for the full archive. Endpoint bootstrap intervals resample the 324 endpoints with all five panels each and recompute the break-even ratio on every draw. They condition on prices and are much wider than simulation error. Completing everyone in the same six-look batches plus census requires 7.708 plates on average. This differs from the more economical single-order census.
+
+As a separate scenario take the FY27 off-site academic screening rates \cite{iccb}. Assume eligibility, one project per panel, \$1,354 setup, \$271 overhead and \$137 per screened 384-well source plate. Allow consolidation within each delivery, with 320 usable wells and no added transfer charges. Every nonempty order then counts as one plate. A single census costs \$1,762 versus \$2,420.31 for the six-look floor or \$1,954.38 for the merged 75 and 95\% deliveries. Source-plate restrictions may preclude consolidation. The separate \$6 additional compound pick rate would imply \$1,200 versus \$1,109.98 for the pick component alone if every pick exceeded the included allowance. Picking is distinct from measuring a response. We do not combine the two providers' charges. No provider quoted this project.
+
+\section{Exploratory schedules and imperfect labels}
+The following experiments were designed after the transfer study. They reuse its 1,680 panels. They are sensitivity analyses, not additional validation endpoints.
+
+\subsection{More opportunities versus more information}
+We evaluated ten scalar inspection schedules, two deterministic composition rules, and both randomized solutions at eight deadlines. This gives 28 policies on 256 common group-tag schedules per panel. The seed for zero-based panel index $j$ was $54001+j$. For randomized policies we integrated the final coin instead of drawing it. We also integrated the distribution of deadline counts exactly for each panel. The last two columns of Table~\ref{tab:deadlines} use replay, the others use exact calculations. R permits early acceptance at half for deadlines later than half. There is only one opportunity to reject. All policies fall back to census if undecided.
+
+\begin{table}[t]
+\centering\caption{Monotone randomized rule R at eight deadlines. Percentages in the first four columns give the tag deadline, guaranteed minimum detection, ToxCast detection at 10--14, and ToxCast false stops on feasible panels.}\label{tab:deadlines}
+\small\begin{tabular}{rrrrrr}\toprule
+End & Minimum & Near & False & Labels & Plates\\\midrule
+\tableinput deadlines.tex
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering\caption{Scalar schedule sensitivity. Inspections at the indicated tags out of 20. Exact worst risk and simulated ToxCast near-quota detection in percent. Equal cumulative spending increments within each schedule.}\label{tab:grids}
+\small\begin{tabular}{@{}lrrr@{}}\toprule
+Tags & Risk & Near & Labels\\\midrule
+\tableinput grid_table.tex
+\bottomrule\end{tabular}
+\end{table}
+
+At 75\%, R detected 35.37\% on near-quota Tox21 panels and 28.52\% on ToxCast. The corresponding average false-stop rates were 0.803\% and 0.357\%. The free-shape solution detected 33.72\% and 27.53\%. A larger minimum over all possible panels need not improve performance for a particular case mix.
+
+On ToxCast the batched M design needed 128.6 labels versus 145.1 for R. At the later 90\% deadline, R achieved 56.28\% near-quota detection but required 159.9 labels. Table~\ref{tab:grids} shows why counting looks is insufficient. A two-look scalar design ending at 90\% obtained 29.05\% detection versus 15.44\% for a six-look design with the same deadline. The former consumed more labels. Boundary allocation and terminal timing both matter. Each scheduled policy was recalibrated as a whole. Selecting a schedule in response to interim outcomes would require new risk control.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=.96\textwidth]{stress.pdf}
+\caption{Exploratory comparisons. (a) Points on each curve correspond to different last inspection times. Detection uses exact integration for randomized rules and paired replay for batched M. The cost axis counts inspected labels. (b) The clean-label risk guarantee for M can fail if positive responses are silently discarded. Group loss masks an entire scaffold at once.}
+\label{fig:stress}
+\end{figure*}
+
+\subsection{Recorded missingness}
+Suppose some due outcomes are explicitly unknown. Missing observations constrain a set of possible complete panels \cite{missing}. To test scarcity with a monotone rule, assign \emph{all} unknown items positive for the rejection calculation. For feasibility require a list certified using only confirmed outcomes. For incomplete groups whose membership is known, include their full due membership in the upper count. These decisions bound the two sides separately. The upper-count path dominates the true path for every missingness pattern, even one depending on outcomes. Thus the probability of erroneous rejection cannot increase, provided true recorded responses are correct and the sampling plan is maintained. Unresolved cases require additional measurements or an inconclusive decision. Never declare scarcity from incomplete census counts alone.
+
+\subsection{Unrecorded losses and recalibration}
+Consider a false negative rate at most $\epsilon$ independently for each true positive, or loss of all labels within a group with probability at most $\epsilon$ independently across groups. Losses are independent of tags and persistent. For the robust power guarantee assume no false positives. Let $z_i$ denote an observed contribution of size $i$ and $z_0=1$. At the deadline each group of true contribution $i$ in a minimal witness has generating polynomial
+\begin{align}
+ L_i(z)&=1-p+p\sum_{j=0}^i {i\choose j}
+   (1-\epsilon)^j\epsilon^{i-j}z_j,\label{eq:itemloss}\\
+ L_i^{\rm group}(z)&=1-p+p[\epsilon+(1-\epsilon)z_i].
+\end{align}
+For a witness $n$, use coefficients of $\prod_i L_i(z)^{n_i}$ as the risk row of the terminal linear program in main Section III. Use the clean kernel for the power rows.
+
+\begin{corollary}[Robust monotone terminal game]\label{co:robust}
+For monotone terminal rules, the modified program on $h=q$ risk rows and $h=q-1$ power rows gives the exact maximin guarantee uniform over the stated loss interval, for either mechanism separately.
+\end{corollary}
+\begin{IEEEproof}
+Couple each loss with a common uniform variable. Under a feasible panel, retaining only the witness and setting each loss probability to its upper bound minimizes observed counts and therefore maximizes rejection. Each witness is realizable with precisely its marked positives. Under an infeasible panel the smallest rejection probability occurs with no losses. Add singletons to reach $q-1$ as in the main monotonicity corollary. The two endpoints of the uncertainty set are admissible and enforce both sets of constraints.
+\end{IEEEproof}
+For M we instead thin the true witness once and integrate its two-look rejection probability over the remaining composition. In both mechanisms the same thinned labels persist at both looks. Even 5\% item loss increases worst risk to 6.74\%. A simple conservative repair permits an M rejection with probability $\min(1,0.05/\risk_{\max})$ at its first crossing only. This controls risk by multiplication and does not claim optimality.
+
+\begin{table}[t]
+\centering\caption{Loss stress tests in percent. Exact columns give M's worst risk and robust R's guaranteed power. Simulated columns give M's false stops at $H=15$ (34 ToxCast panels) and robust R's detection at $H=10$--14 (154 panels).}\label{tab:loss}
+\small\begin{tabular}{@{}lrrrrr@{}}\toprule
+ & &\multicolumn{2}{c}{Exact}&\multicolumn{2}{c}{Simulated}\\
+Loss & Rate & M risk & R min. & M false & R near\\\midrule
+\tableinput stress_table.tex
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{Perturbation replay}
+We treated archived labels as fixed reference answers. For each panel we used 512 schedules shared across nine scenarios, with seed $112330+j$. We evaluated clean data, independent loss of items or groups at 5, 10 and 20\%, a 1\% false-positive rate alone, and 10\% false negatives plus 1\% false positives. In a parallel calculation we flagged missingness, masking negatives at the same rate as positives for item loss. We evaluated the scarcity decision only. Apparent positives created by errors cannot certify true feasibility.
+
+On ToxCast, under 10\% item loss, M rejected 9.43\% of panels exactly at quota versus 0.95\% averaged over all feasible panels. The risk is concentrated near the boundary. At the same missing rate, upper completion reduced near-quota detection to 0.044\%. A 1\% false-positive rate alone reduced near-quota detection from 23.84\% to 13.27\%. Neither perturbation is an estimate of actual assay reliability.
+
+Robust calibration can be expensive in power (Table~\ref{tab:loss}). At 10\% item loss the guaranteed detection rate is only 5.019\%, barely above the 5\% attainable by tossing a coin on an unresolved panel. When the measurement error bound is this large, recovering reliable labels is more consequential than fine-tuning the stopping rule. The guarantee does not cover arbitrary correlated unrecorded failures.
+\section{Plate demand with early acceptance in the initial study}
+Consider a team with a frozen panel of 200 compounds chosen for confirmatory screening \cite{swamidass,zhang}. The task is to decide whether a diverse list meeting the response quota exists. It is possible to prepare a manifest of groups before purchasing readouts, to assign entire scaffolds to windows, and to withhold future responses until the current batch is complete. Decisions would require a fixed response definition, complete measurements and quality controls. Missing outcomes must not be coded as negative. A stopped panel yields a decision, not an exhaustive ranking of its contents.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{plates.pdf}
+\caption{Illustrative plate demand with 80 test wells per plate. The dashed line is a single three-plate census. M, batched combines the two acceptance-only windows with the half-panel inspection. No monetary or laboratory costs were measured.}
+\label{fig:plates}
+\end{figure}
+
+For the six-look policies fitted at 185 labels with early acceptance disabled, we drew 512 independent tag assignments per ToxCast panel (seed 117301). We evaluated the scalar decision trees and composition hazards on each path and integrated each policy's private randomization. Including the census as a seventh batch, with 80 test wells and no carryover, the same schedule without stopping required 7.708 plates on average. Scalar history used 6.521 and composition 6.515 (Monte Carlo standard errors below 0.001 plates). These are reductions of about 1.19 plates against batched completion, but increases of about 3.52 plates against a single census. Simulated mean labels were 185.00 in both arms, agreeing with the exact fitted costs. These standard errors measure tag simulation alone.
+
+For an illustrative 96-well format with 80 available test wells, let $b_j$ be the number of labels requested in round $j$. Demand is $\sum_j\lceil b_j/80\rceil$, with no reuse of spare wells across rounds and one well per label. A single census needs three plates. Rule M reduced mean labels to 148.74 for Tox21 and 126.46 for ToxCast but increased demand to 4.21 and 3.75 plates (Fig.~\ref{fig:plates}). Label savings alone could mislead an operator paying by plate.
+
+In a post hoc replay we deferred the first two acceptance checks to 50\%. A panel acceptable earlier remains acceptable then. No rejection was possible earlier, so the entire rejection event is unchanged on every path. The merged design needed 148.81 and 128.70 labels, or 2.83 and 2.36 plates. Combining batches can sacrifice early acceptance in exchange for reduced rounding losses. If all that matters is plate demand, removing those two opportunities is not guaranteed to help on every panel. Multiwell readouts, controls, repeats and assay-specific logistics require measured costs before claiming financial savings.
+\section{What would count as prospective evidence?}
+The six-look protocol in the replication package supersedes the earlier two-look draft for future evaluation. It remains unregistered. It differs from the publicly posted six-look external archive plan. It proposes to freeze the two policies learned on ToxCast at 185 expected labels. Applying them to a new population does not preserve that expected cost. Enrollment and reporting must therefore be independent of the observed cost gap. Both policies would see the same batch order. For the primary comparison each unresolved panel is completed, with no early acceptance. A separate masked process must finish panels after simulated stops.
+
+Let $C_{ij}$ be the observed incremental expense for batch $j$ on panel $i$, including repeats, controls and unused capacity charged by the provider. Let $S_{ij}$ be the probability that a frozen policy reaches that batch given the assigned order, integrating its private coin. The projected expense conditional on the completed order is $\sum_j S_{ij}C_{ij}$. Report the actual verification expense $\sum_j C_{ij}$ separately. This calculation assumes that omitting later batches does not change prices of earlier ones. A shared order or minimum invoice can violate that assumption. The cost ledger and the source of prices must then be analyzed at the billing unit. There are no measured costs for this study.
+
+The primary outcome is paired detection among panels with $H=10$--14. Also report paired false stops on feasible panels, cap-only failures and expected cost per enrolled panel. A positive detection contrast with higher spending does not establish an equal-cost improvement. Raw measurement counts and charges should accompany every comparison.
+
+
+\begin{thebibliography}{99}
+\bibitem{lan} K. K. G. Lan and D. L. DeMets, Discrete sequential boundaries for clinical trials, \emph{Biometrika}, vol. 70, pp. 659--663, 1983, doi: 10.1093/biomet/70.3.659.
+\bibitem{ws} I. Waudby-Smith and A. Ramdas, Confidence sequences for sampling without replacement, in \emph{Proc. NeurIPS}, 2020. Extended version: \url{https://arxiv.org/abs/2006.04347}
+\bibitem{kwtime} A. Novikov and F. Farkhshatov, Design and performance evaluation in Kiefer--Weiss problems when sampling from discrete exponential families, \emph{Sequential Analysis}, vol. 41, pp. 417--434, 2022, doi: 10.1080/07474946.2022.2109673.
+\bibitem{flow} R. K. Ahuja, T. L. Magnanti, and J. B. Orlin, \emph{Network Flows: Theory, Algorithms, and Applications}. Prentice Hall, 1993.
+\bibitem{wu} Z. Wu \emph{et al.}, MoleculeNet: A benchmark for molecular machine learning, \emph{Chem. Sci.}, vol. 9, pp. 513--530, 2018, doi: 10.1039/C7SC02664A.
+\bibitem{deep} DeepChem, MoleculeNet datasets, documentation. [Online]. Available: \url{https://deepchem.readthedocs.io/en/stable/api_reference/moleculenet.html}
+\bibitem{tox21} R. Huang, A quantitative high-throughput screening data analysis pipeline for activity profiling, \emph{Methods Mol. Biol.}, vol. 1473, 2016, doi: 10.1007/978-1-4939-6346-1\_12.
+\bibitem{toxcast} A. M. Richard \emph{et al.}, ToxCast chemical landscape: Paving the road to 21st century toxicology, \emph{Chem. Res. Toxicol.}, 2016, doi: 10.1021/acs.chemrestox.6b00135.
+\bibitem{file1} DeepChem, Tox21 archive. [Online]. Available: \url{https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/tox21.csv.gz}
+\bibitem{file2} DeepChem, ToxCast archive. [Online]. Available: \url{https://deepchemdata.s3-us-west-1.amazonaws.com/datasets/toxcast_data.csv.gz}
+\bibitem{rdkit} RDKit, Open-source cheminformatics, release 2026.09.1. [Online]. Available: \url{https://www.rdkit.org/}
+\bibitem{bootstrap} B. Efron and R. J. Tibshirani, \emph{An Introduction to the Bootstrap}. Chapman and Hall, 1993.
+\bibitem{plan} Anonymous, External evaluation of two frozen quota stopping rules, analysis plan and frozen policies. Files supplied for review. Public locator withheld for anonymous review.
+\bibitem{muv} S. G. Rohrer and K. Baumann, Maximum unbiased validation (MUV) data sets for virtual screening based on PubChem bioactivity data, \emph{J. Chem. Inf. Model.}, vol. 49, pp. 169--184, 2009.
+\bibitem{tdctox} Therapeutics Data Commons, Toxicity prediction datasets, Ames and hERG Karim. [Online]. Available: \url{https://tdcommons.ai/single_pred_tasks/tox/}
+\bibitem{tdcadme} Therapeutics Data Commons, ADME prediction datasets, CYP2D6 and CYP3A4 Veith. [Online]. Available: \url{https://tdcommons.ai/single_pred_tasks/adme/}
+\bibitem{utsw} UT Southwestern Medical Center, High Throughput Screening Core, pricing, 96-well plate 3603. [Online]. Available: \url{https://www.utsouthwestern.edu/research/core-facilities/pricing/}
+\bibitem{iccb} Harvard Medical School, ICCB-Longwood, Small molecule screening fees, FY27. [Online]. Available: \url{https://iccb.med.harvard.edu/small-molecule-fees}
+\bibitem{missing} C. F. Manski, Partial identification with missing data: Concepts and findings, \emph{Int. J. Approx. Reason.}, vol. 39, pp. 151--165, 2005, doi: 10.1016/j.ijar.2004.10.006.
+\bibitem{swamidass} S. J. Swamidass \emph{et al.}, An economic framework to prioritize confirmatory tests after a high-throughput screen, \emph{J. Biomol. Screen.}, 2010, doi: 10.1177/1087057110372803.
+\bibitem{zhang} J.-H. Zhang, T. D. Y. Chung, and K. R. Oldenburg, A simple statistical parameter for use in evaluation and validation of high throughput screening assays, \emph{J. Biomol. Screen.}, 1999, doi: 10.1177/108705719900400206.
+\end{thebibliography}
+\onecolumn
+\section{Schedule-specific detection frontiers}\label{sec:schedules}
+Each panel lists cumulative inspection percentages. Both rules have mean feasible risk 0.345\% on ToxCast and at most 5\% risk on any feasible panel. Curves impose exact expected label use, with full measurement unless rejected. A high-cost decline is possible because the equality requires spending the budget. For a ceiling read the highest value attained at or below that budget. This finite menu includes all previously reported scalar grids and terminal checkpoints.
+\begin{center}
+\includegraphics[width=.90\textwidth,height=.82\textheight,keepaspectratio]{allgrids.pdf}
+\end{center}
+\end{document}
