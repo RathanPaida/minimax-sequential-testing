@@ -1,7 +1,7 @@
 # Exact Minimax Sequential Testing for Quota Infeasibility in Grouped Finite Populations
 
 [Article](paper/main.pdf) · [Supplement](paper/supplement.pdf) · [LaTeX sources](paper/) · [Validation guide](validation/README.md) · [Replication code](replication/)
-
+ 
 Can a partially inspected panel still meet a quota when each group contributes only a limited number of positives? This project studies when a randomized inspection rule can safely stop for infeasibility. It derives finite optimization problems for deadline and sequential rules, checks their numerical certificates and evaluates them against retrospective assay panels.
 
 The central trade-off is between early detection and the risk of stopping a feasible panel. Power can be close to the nominal false-stop rate when a panel is just below the quota. The manuscript separates worst-case guarantees from average performance on the replay datasets.
